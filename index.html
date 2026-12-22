@@ -3,80 +3,482 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestionale Stampe 3D Protetto</title>
+    <title>Gestionale Stampe 3D &amp; Magazzino</title>
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <style>
         :root {
-            --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --accent-hover: #2563eb;
-            --text: #f8fafc; --subtext: #94a3b8; --border: #334155; --success: #10b981;
-            --warning: #f59e0b; --danger: #ef4444; --whatsapp: #22c55e;
+            --bg: #0b1120;
+            --bg-soft: #0f172a;
+            --card: #162032;
+            --card-elevated: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.14);
+            --text: #f8fafc;
+            --subtext: #94a3b8;
+            --border: #283548;
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.15);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.15);
+            --purple: #8b5cf6;
+            --purple-soft: rgba(139, 92, 246, 0.15);
+            --whatsapp: #22c55e;
+            --radius: 12px;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1200px; margin: 0 auto; }
-        h1 { text-align: center; margin-bottom: 20px; font-size: 1.8rem; color: var(--accent); }
-        
-        /* Schermata di Login */
-        #loginScreen {
-            max-width: 400px; margin: 100px auto; background: var(--card); padding: 30px;
-            border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            text-align: center;
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+            background-attachment: fixed;
+            color: var(--text);
+            padding: 16px;
+            max-width: 1380px;
+            margin: 0 auto;
+            min-height: 100vh;
         }
-        #loginScreen h2 { margin-bottom: 20px; color: var(--text); }
-        
-        .btn-google {
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-            background: #ffffff; color: #333; font-weight: 600; width: 100%; padding: 12px;
-            border-radius: 6px; border: none; cursor: pointer; transition: 0.2s; font-size: 1rem;
-        }
-        .btn-google:hover { background: #f1f5f9; }
 
         .hidden { display: none !important; }
-        .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media(min-width: 768px) { .grid { grid-template-columns: 320px 1fr; } }
-        .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
-        .card h2 { font-size: 1.2rem; margin-bottom: 16px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-size: 0.85rem; color: var(--subtext); margin-bottom: 4px; }
-        input, select { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 0.95rem; }
-        input:focus, select:focus { border-color: var(--accent); outline: none; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        button { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        button:hover { background: var(--accent-hover); }
-        
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .stat-box { background: var(--card); padding: 14px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
-        .stat-box .val { font-size: 1.3rem; font-weight: bold; color: var(--accent); }
-        .stat-box .lbl { font-size: 0.75rem; color: var(--subtext); }
-        
-        .filters { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
-        .filter-btn { background: var(--border); color: var(--text); border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; width: auto; }
-        .filter-btn.active { background: var(--accent); font-weight: bold; }
 
-        .search-box { margin-bottom: 12px; }
+        /* Login */
+        #loginScreen {
+            max-width: 420px;
+            margin: 90px auto;
+            background: var(--card);
+            padding: 36px 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        #loginScreen .login-icon {
+            width: 60px; height: 60px; margin: 0 auto 16px;
+            border-radius: 16px; background: var(--accent-soft);
+            display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        #loginScreen h2 { margin-bottom: 8px; color: var(--text); font-size: 1.45rem; }
+        #loginScreen p { color: var(--subtext); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.45; }
+
+        .btn-google {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: #ffffff; color: #1e293b; font-weight: 600; width: 100%; padding: 12px 16px;
+            border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; font-size: 0.98rem;
+        }
+        .btn-google:hover { background: #f1f5f9; transform: translateY(-1px); }
+
+        /* Top Header & Window Switcher */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            background: rgba(22, 32, 50, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            margin-bottom: 20px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .brand h1 { font-size: 1.25rem; color: var(--text); line-height: 1.2; text-align: left; margin: 0; }
+        .brand small { color: var(--subtext); font-size: 0.78rem; display: block; }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            background: var(--bg-soft);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .nav-tab {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: transparent; color: var(--subtext);
+            border: none; padding: 9px 16px; border-radius: 8px;
+            font-weight: 600; font-size: 0.9rem; cursor: pointer;
+            transition: 0.2s; width: auto;
+        }
+        .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+        .nav-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+        }
+        .nav-badge {
+            background: var(--danger); color: #fff;
+            font-size: 0.72rem; font-weight: 700;
+            padding: 2px 7px; border-radius: 999px;
+        }
+        .nav-badge.ok { background: rgba(255, 255, 255, 0.16); color: #e2e8f0; }
+
+        .top-actions { display: flex; align-items: center; gap: 8px; }
+        .user-chip {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-soft); border: 1px solid var(--border);
+            padding: 5px 10px 5px 5px; border-radius: 999px; font-size: 0.82rem; color: var(--subtext);
+        }
+        .user-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+        .user-chip span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .btn-icon {
+            width: auto; padding: 8px 11px; border-radius: 8px;
+            background: var(--card-elevated); border: 1px solid var(--border);
+            color: var(--text); font-size: 0.9rem; cursor: pointer; transition: 0.2s;
+        }
+        .btn-icon:hover { background: var(--border); }
+        .btn-logout {
+            background: var(--danger-soft); color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            width: auto; padding: 8px 13px; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+        }
+        .btn-logout:hover { background: var(--danger); color: #fff; }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: var(--card);
+            padding: 15px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: transform 0.15s;
+        }
+        .stat-box.clickable { cursor: pointer; }
+        .stat-box.clickable:hover { transform: translateY(-2px); border-color: var(--accent); }
+        .stat-box.success { border-left-color: var(--success); }
+        .stat-box.warning { border-left-color: var(--warning); }
+        .stat-box.danger { border-left-color: var(--danger); }
+        .stat-box.purple { border-left-color: var(--purple); }
+        .stat-box .lbl { font-size: 0.78rem; color: var(--subtext); font-weight: 500; }
+        .stat-box .val { font-size: 1.45rem; font-weight: 700; color: var(--text); }
+        .stat-box .sub { font-size: 0.74rem; color: var(--subtext); }
+
+        /* Layout Grid */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+        @media (min-width: 960px) {
+            .grid { grid-template-columns: 350px 1fr; }
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+            gap: 10px; flex-wrap: wrap;
+        }
+        .card-header h2 { font-size: 1.12rem; color: var(--text); margin: 0; }
+
+        /* Forms */
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.8rem; color: var(--subtext); margin-bottom: 5px; font-weight: 500; }
+        input, select, textarea {
+            width: 100%; padding: 9px 11px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.92rem;
+            transition: border-color 0.15s;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+        input[type="color"] { padding: 3px; height: 39px; cursor: pointer; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+        .checkbox-line {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-soft); border: 1px solid var(--border);
+            padding: 9px 11px; border-radius: 8px; margin-bottom: 12px; cursor: pointer;
+            font-size: 0.84rem; color: var(--text);
+        }
+        .checkbox-line input[type="checkbox"] { width: auto; accent-color: var(--accent); cursor: pointer; }
+
+        .quote-preview {
+            background: var(--bg-soft);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .quote-preview div small { display: block; font-size: 0.7rem; color: var(--subtext); }
+        .quote-preview div strong { font-size: 0.92rem; color: var(--text); }
+
+        .btn-primary {
+            width: 100%; padding: 11px 16px;
+            background: var(--accent); color: #fff;
+            border: none; border-radius: 8px;
+            font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary {
+            padding: 9px 14px; background: var(--card-elevated);
+            color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; font-weight: 600; font-size: 0.86rem;
+            cursor: pointer; width: auto; transition: 0.15s;
+        }
+        .btn-secondary:hover { background: var(--border); }
+
+        /* Filters & Toolbar */
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            align-items: center; margin-bottom: 14px;
+        }
+        .toolbar .search-wrap { flex: 1; min-width: 210px; }
+        .toolbar .sort-wrap { width: auto; min-width: 160px; }
+
+        .filters { display: flex; gap: 7px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filter-btn {
+            background: var(--bg-soft); color: var(--subtext);
+            border: 1px solid var(--border); padding: 6px 12px;
+            border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+            cursor: pointer; width: auto; transition: 0.15s;
+        }
+        .filter-btn:hover { color: var(--text); border-color: var(--subtext); }
+        .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+        /* Table */
         .table-wrapper { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
-        th, td { padding: 12px; border-bottom: 1px solid var(--border); }
-        th { background: #0f172a; color: var(--subtext); font-weight: 600; }
-        
-        .actions-cell { display: flex; gap: 6px; align-items: center; }
-        .btn-action { background: transparent; border: none; cursor: pointer; font-size: 1.1rem; padding: 4px; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th {
+            background: var(--bg-soft); color: var(--subtext);
+            font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em;
+        }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+        /* Badges & Pills */
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+        }
+        .badge-blue { background: var(--accent-soft); color: #93c5fd; }
+        .badge-green { background: var(--success-soft); color: #6ee7b7; }
+        .badge-amber { background: var(--warning-soft); color: #fcd34d; }
+        .badge-red { background: var(--danger-soft); color: #fca5a5; }
+        .badge-purple { background: var(--purple-soft); color: #c4b5fd; }
+        .badge-gray { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+        .pay-pill {
+            border: none; padding: 3px 9px; border-radius: 999px;
+            font-size: 0.73rem; font-weight: 600; cursor: pointer; width: auto;
+            transition: 0.15s;
+        }
+        .pay-pill.paid { background: var(--success-soft); color: #6ee7b7; }
+        .pay-pill.unpaid { background: var(--warning-soft); color: #fcd34d; }
+
+        .status-select {
+            padding: 5px 8px; font-size: 0.8rem; font-weight: 600;
+            border-radius: 8px; cursor: pointer; min-width: 122px;
+        }
+        .status-select.st-da-stampare { border-color: var(--subtext); color: #e2e8f0; }
+        .status-select.st-in-corso { border-color: var(--warning); color: #fcd34d; background: rgba(245, 158, 11, 0.08); }
+        .status-select.st-pronto { border-color: var(--success); color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
+        .status-select.st-consegnato { border-color: var(--accent); color: #93c5fd; background: rgba(59, 130, 246, 0.08); }
+
+        .actions-cell { display: flex; gap: 4px; align-items: center; }
+        .btn-action {
+            background: var(--bg-soft); border: 1px solid var(--border);
+            cursor: pointer; font-size: 0.92rem; padding: 5px 7px;
+            border-radius: 6px; width: auto; color: var(--text); transition: 0.15s;
+        }
+        .btn-action:hover { background: var(--card-elevated); transform: translateY(-1px); }
         .btn-wa { color: var(--whatsapp); }
         .btn-del { color: var(--danger); }
-        
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .btn-logout { background: var(--danger); width: auto; padding: 8px 14px; font-size: 0.85rem; }
-        .btn-logout:hover { background: #dc2626; }
+
+        /* Spool Cards Grid (Magazzino) */
+        .spool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 14px;
+        }
+        .spool-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .spool-card:hover { border-color: #3b4d68; transform: translateY(-1px); }
+        .spool-card.low-stock { border-color: rgba(245, 158, 11, 0.55); }
+        .spool-card.out-stock { border-color: rgba(239, 68, 68, 0.55); opacity: 0.9; }
+
+        .spool-top { display: flex; align-items: flex-start; gap: 12px; }
+        .spool-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--card); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            position: relative;
+        }
+        .spool-ring {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 7px solid currentColor;
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.15);
+        }
+        .spool-title { flex: 1; min-width: 0; }
+        .spool-title h3 {
+            font-size: 0.98rem; color: var(--text);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .spool-title .meta {
+            display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+            margin-top: 4px; font-size: 0.78rem; color: var(--subtext);
+        }
+
+        .progress-wrap { display: flex; flex-direction: column; gap: 5px; }
+        .progress-labels {
+            display: flex; justify-content: space-between; font-size: 0.8rem;
+            color: var(--subtext); align-items: baseline;
+        }
+        .progress-labels strong { color: var(--text); font-size: 0.92rem; }
+        .progress-track {
+            height: 8px; border-radius: 999px; background: var(--card-elevated);
+            overflow: hidden; border: 1px solid rgba(255,255,255,0.04);
+        }
+        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+        .fill-ok { background: linear-gradient(90deg, #10b981, #34d399); }
+        .fill-low { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .fill-out { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .spool-specs {
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+            font-size: 0.78rem; color: var(--subtext);
+            padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .spool-actions {
+            display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+            padding-top: 4px;
+        }
+        .btn-quick {
+            flex: 1; min-width: 54px;
+            padding: 6px 8px; border-radius: 7px;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--text); font-size: 0.76rem; font-weight: 600;
+            cursor: pointer; transition: 0.15s;
+        }
+        .btn-quick:hover { background: var(--card-elevated); border-color: var(--accent); }
+        .btn-quick.restock { color: #6ee7b7; }
+
+        .view-toggle { display: flex; gap: 4px; }
+        .view-toggle button {
+            padding: 6px 10px; font-size: 0.8rem; width: auto;
+            background: var(--bg-soft); color: var(--subtext);
+            border: 1px solid var(--border); border-radius: 7px; cursor: pointer;
+        }
+        .view-toggle button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center; padding: 40px 20px; color: var(--subtext);
+        }
+        .empty-state .emoji { font-size: 2.3rem; margin-bottom: 10px; display: block; }
+        .empty-state p { font-size: 0.92rem; margin-bottom: 6px; }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; z-index: 1000;
+        }
+        .modal-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; width: 100%; max-width: 520px;
+            max-height: 92vh; overflow-y: auto;
+            padding: 22px; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+        }
+        .modal-header h3 { font-size: 1.1rem; }
+        .modal-close {
+            background: transparent; border: none; color: var(--subtext);
+            font-size: 1.3rem; cursor: pointer; width: auto; padding: 2px 8px;
+        }
+        .modal-close:hover { color: var(--text); }
+        .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+        .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .preset-btn {
+            width: auto; padding: 6px 10px; border-radius: 7px;
+            background: var(--bg-soft); border: 1px solid var(--border);
+            color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+        /* Toast */
+        #toastContainer {
+            position: fixed; bottom: 20px; right: 20px;
+            display: flex; flex-direction: column; gap: 8px; z-index: 1200;
+            max-width: 340px;
+        }
+        .toast {
+            background: var(--card-elevated); color: var(--text);
+            border: 1px solid var(--border); border-left: 4px solid var(--accent);
+            padding: 11px 14px; border-radius: 10px; font-size: 0.86rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.2s ease;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.danger { border-left-color: var(--danger); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .top-bar { padding: 10px 12px; }
+            .user-chip span { display: none; }
+            .nav-tab { padding: 8px 11px; font-size: 0.84rem; }
+        }
     </style>
 </head>
 <body>
 
     <!-- SCHERMATA DI LOGIN CON GOOGLE -->
     <div id="loginScreen">
-        <h2>🔒 Area Riservata</h2>
-        <p style="color:var(--subtext); font-size:0.9rem; margin-bottom:20px;">Accedi per sincronizzare le tue stampe 3D</p>
+        <div class="login-icon">🖨️</div>
+        <h2>Gestionale Stampe 3D</h2>
+        <p>Accedi con Google per gestire ordini, costi, clienti e il magazzino bobine sincronizzati in cloud.</p>
         <button class="btn-google" onclick="loginGoogle()">
             <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
             Accedi con Google
@@ -86,112 +488,659 @@
 
     <!-- APP PRINCIPALE -->
     <div id="appScreen" class="hidden">
-        <div class="top-bar">
-            <h1>Gestionale Stampe 3D</h1>
-            <button class="btn-logout" onclick="logout()">Esci 🚪</button>
-        </div>
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-logo">🖨️</div>
+                <div>
+                    <h1>Gestionale Stampe 3D</h1>
+                    <small id="headerSubtitle">Ordini, profitti e magazzino</small>
+                </div>
+            </div>
 
-        <div class="stats">
-            <div class="stat-box"><div class="val" id="st-totale">€ 0.00</div><div class="lbl">Incasso Totale</div></div>
-            <div class="stat-box"><div class="val" id="st-consegno">€ 0.00</div><div class="lbl">Da Incassare</div></div>
-            <div class="stat-box"><div class="val" id="st-profitto">€ 0.00</div><div class="lbl">Profitto Stimato</div></div>
-            <div class="stat-box"><div class="val" id="st-count">0</div><div class="lbl">Stampe Totali</div></div>
-        </div>
+            <nav class="nav-tabs" aria-label="Finestre del gestionale">
+                <button class="nav-tab active" id="tab-stampe" onclick="cambiaFinestra('stampe')">
+                    🖨️ Stampe 3D
+                </button>
+                <button class="nav-tab" id="tab-magazzino" onclick="cambiaFinestra('magazzino')">
+                    📦 Magazzino
+                    <span class="nav-badge ok" id="navStockBadge">0</span>
+                </button>
+            </nav>
 
-        <div class="grid">
-            <div class="card">
-                <h2>Nuova Stampa</h2>
-                <form id="printForm">
-                    <div class="form-group">
-                        <label>Nome Oggetto</label>
-                        <input type="text" id="nome" placeholder="Es. Vaso Parametrico" required>
+            <div class="top-actions">
+                <div class="user-chip" id="userChip">
+                    <img id="userAvatar" src="" alt="" class="hidden">
+                    <span id="userName">Utente</span>
+                </div>
+                <button class="btn-icon" title="Impostazioni e Esportazione" onclick="apriImpostazioni()">⚙️</button>
+                <button class="btn-logout" onclick="logout()">Esci</button>
+            </div>
+        </header>
+
+        <!-- ==================== FINESTRA 1: STAMPE 3D ==================== -->
+        <section id="view-stampe">
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="lbl">Incasso Totale</span>
+                    <span class="val" id="st-totale">€ 0.00</span>
+                    <span class="sub" id="st-totale-sub">Su tutti gli ordini</span>
+                </div>
+                <div class="stat-box warning">
+                    <span class="lbl">Da Incassare</span>
+                    <span class="val" id="st-consegno">€ 0.00</span>
+                    <span class="sub" id="st-consegno-sub">Ordini non pagati</span>
+                </div>
+                <div class="stat-box success">
+                    <span class="lbl">Profitto Stimato</span>
+                    <span class="val" id="st-profitto">€ 0.00</span>
+                    <span class="sub" id="st-profitto-sub">Margine netto</span>
+                </div>
+                <div class="stat-box purple">
+                    <span class="lbl">Coda Lavoro</span>
+                    <span class="val" id="st-coda">0</span>
+                    <span class="sub" id="st-coda-sub">0.0h di stampa stimate</span>
+                </div>
+                <div class="stat-box">
+                    <span class="lbl">Stampe Mostrate</span>
+                    <span class="val" id="st-count">0</span>
+                    <span class="sub" id="st-peso-sub">0g filamento</span>
+                </div>
+            </div>
+
+            <div class="grid">
+                <!-- FORM NUOVA STAMPA -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>➕ Nuova Stampa</h2>
                     </div>
-                    <div class="form-group">
-                        <label>Cliente</label>
-                        <input type="text" id="cliente" placeholder="Es. Marco Rossi" required>
-                    </div>
-                    <div class="row-2">
+                    <form id="printForm">
                         <div class="form-group">
-                            <label>Prezzo Unit. (€)</label>
-                            <input type="number" step="0.50" id="prezzo" placeholder="15.00" required>
+                            <label for="nome">Nome Oggetto</label>
+                            <input type="text" id="nome" placeholder="Es. Vaso Parametrico" required>
                         </div>
                         <div class="form-group">
-                            <label>Quantità</label>
-                            <input type="number" id="quantita" value="1" min="1" required>
+                            <label for="cliente">Cliente</label>
+                            <input type="text" id="cliente" list="clientiSuggeriti" placeholder="Es. Marco Rossi" required>
+                            <datalist id="clientiSuggeriti"></datalist>
                         </div>
-                    </div>
-                    <div class="row-2">
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="prezzo">Prezzo Unit. (€)</label>
+                                <input type="number" step="0.01" min="0" id="prezzo" placeholder="15.00" required oninput="aggiornaAnteprimaPreventivo()">
+                            </div>
+                            <div class="form-group">
+                                <label for="quantita">Quantità</label>
+                                <input type="number" id="quantita" value="1" min="1" required oninput="aggiornaAnteprimaPreventivo()">
+                            </div>
+                        </div>
                         <div class="form-group">
-                            <label>Stato</label>
-                            <select id="stato">
-                                <option value="Da Stampare">Da Stampare</option>
-                                <option value="In Corso">In Corso</option>
-                                <option value="Pronto">Pronto</option>
-                                <option value="Consegnato">Consegnato</option>
+                            <label for="bobinaSelect">Bobina dal Magazzino (opzionale)</label>
+                            <select id="bobinaSelect" onchange="onSelezioneBobinaNuovaStampa()">
+                                <option value="">— Nessuna / Usa costo standard —</option>
                             </select>
                         </div>
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="stato">Stato</label>
+                                <select id="stato">
+                                    <option value="Da Stampare">Da Stampare</option>
+                                    <option value="In Corso">In Corso</option>
+                                    <option value="Pronto">Pronto</option>
+                                    <option value="Consegnato">Consegnato</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="materiale">Materiale</label>
+                                <select id="materiale">
+                                    <option value="PLA">PLA</option>
+                                    <option value="PLA+">PLA+</option>
+                                    <option value="PETG">PETG</option>
+                                    <option value="ABS/ASA">ABS/ASA</option>
+                                    <option value="TPU">TPU</option>
+                                    <option value="PA/Nylon">PA/Nylon</option>
+                                    <option value="Resina">Resina</option>
+                                    <option value="Altro">Altro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="peso">Peso cad. (g / ml)</label>
+                                <input type="number" step="1" min="0" id="peso" placeholder="120" oninput="aggiornaAnteprimaPreventivo()">
+                            </div>
+                            <div class="form-group">
+                                <label for="oreStampa">Tempo cad. (h)</label>
+                                <input type="number" step="0.1" min="0" id="oreStampa" placeholder="4.5" oninput="aggiornaAnteprimaPreventivo()">
+                            </div>
+                        </div>
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="dataOrdine">Data</label>
+                                <input type="date" id="dataOrdine">
+                            </div>
+                            <div class="form-group">
+                                <label for="pagatoSelect">Pagamento</label>
+                                <select id="pagatoSelect">
+                                    <option value="auto">Automatico (consegnato)</option>
+                                    <option value="false">Da Pagare</option>
+                                    <option value="true">Già Pagato</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="form-group">
-                            <label>Materiale</label>
-                            <select id="materiale">
-                                <option value="PLA">PLA</option>
-                                <option value="PETG">PETG</option>
-                                <option value="ABS/ASA">ABS/ASA</option>
-                                <option value="TPU">TPU</option>
-                                <option value="Resina">Resina</option>
+                            <label for="note">Note</label>
+                            <input type="text" id="note" placeholder="Colore, riempimento, urgenza...">
+                        </div>
+
+                        <label class="checkbox-line hidden" id="scalaMagazzinoWrap">
+                            <input type="checkbox" id="scalaMagazzino" checked>
+                            <span>Scala automaticamente il peso dalla bobina</span>
+                        </label>
+
+                        <div class="quote-preview">
+                            <div><small>Totale</small><strong id="prev-totale">€ 0.00</strong></div>
+                            <div><small>Costo Stima</small><strong id="prev-costo">€ 0.00</strong></div>
+                            <div><small>Profitto</small><strong id="prev-profitto" style="color:var(--success)">€ 0.00</strong></div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Aggiungi Stampa</button>
+                    </form>
+                </div>
+
+                <!-- LISTA STAMPE -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 Elenco Stampe &amp; Ordini</h2>
+                        <button class="btn-secondary" onclick="esportaStampeCSV()">⬇️ Esporta CSV</button>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-wrap">
+                            <input type="text" id="cercaInput" placeholder="🔍 Cerca oggetto, cliente, materiale o note..." oninput="renderStampe()">
+                        </div>
+                        <div class="sort-wrap">
+                            <select id="ordinaStampe" onchange="renderStampe()">
+                                <option value="recenti">Ordine: Più recenti</option>
+                                <option value="data_desc">Data: Più recente</option>
+                                <option value="data_asc">Data: Meno recente</option>
+                                <option value="prezzo_desc">Prezzo: Decrescente</option>
+                                <option value="stato">Stato lavorazione</option>
                             </select>
                         </div>
                     </div>
-                    <div class="row-2">
-                        <div class="form-group">
-                            <label>Peso cad. (g)</label>
-                            <input type="number" id="peso" placeholder="120">
-                        </div>
-                        <div class="form-group">
-                            <label>Tempo Stampa (h)</label>
-                            <input type="number" step="0.5" id="oreStampa" placeholder="4.5">
+
+                    <div class="filters" id="stampeFilters">
+                        <button class="filter-btn active" onclick="impostaFiltroStampe('Tutti', this)">Tutti</button>
+                        <button class="filter-btn" onclick="impostaFiltroStampe('Da Stampare', this)">Da Stampare</button>
+                        <button class="filter-btn" onclick="impostaFiltroStampe('In Corso', this)">In Corso</button>
+                        <button class="filter-btn" onclick="impostaFiltroStampe('Pronto', this)">Pronti</button>
+                        <button class="filter-btn" onclick="impostaFiltroStampe('Consegnato', this)">Consegnati</button>
+                        <button class="filter-btn" onclick="impostaFiltroStampe('Da Pagare', this)">💰 Da Pagare</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Oggetto &amp; Note</th>
+                                    <th>Cliente</th>
+                                    <th>Totale / Margine</th>
+                                    <th>Dettagli &amp; Bobina</th>
+                                    <th>Stato &amp; Pagamento</th>
+                                    <th>Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaStampe"></tbody>
+                        </table>
+                        <div id="emptyStampe" class="empty-state hidden">
+                            <span class="emoji">🖨️</span>
+                            <p>Nessuna stampa trovata con questi filtri.</p>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== FINESTRA 2: MAGAZZINO ==================== -->
+        <section id="view-magazzino" class="hidden">
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="lbl">Articoli / Bobine</span>
+                    <span class="val" id="mag-totale-bobine">0</span>
+                    <span class="sub" id="mag-attive-sub">0 attive</span>
+                </div>
+                <div class="stat-box purple">
+                    <span class="lbl">Filamento Disponibile</span>
+                    <span class="val" id="mag-kg-totali">0.00 kg</span>
+                    <span class="sub" id="mag-resina-sub">0 ml resina</span>
+                </div>
+                <div class="stat-box success">
+                    <span class="lbl">Valore Magazzino</span>
+                    <span class="val" id="mag-valore">€ 0.00</span>
+                    <span class="sub">Stimato su rimanenze</span>
+                </div>
+                <div class="stat-box warning clickable" onclick="filtraScortaBassa()" title="Clicca per filtrare le scorte basse">
+                    <span class="lbl">Scorte Basse / Esaurite</span>
+                    <span class="val" id="mag-scorte-basse">0</span>
+                    <span class="sub">Clicca per filtrare</span>
+                </div>
+            </div>
+
+            <div class="grid">
+                <!-- FORM NUOVA BOBINA / ARTICOLO -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>➕ Aggiungi al Magazzino</h2>
+                    </div>
+                    <form id="magazzinoForm">
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="magTipo">Tipologia</label>
+                                <select id="magTipo" onchange="aggiornaFormMagazzino('mag')">
+                                    <option value="Filamento">Bobina Filamento</option>
+                                    <option value="Resina">Resina SLA/MSLA</option>
+                                    <option value="Ricambi">Ricambi / Accessori</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="magMaterialeWrap">
+                                <label for="magMateriale" id="magMaterialeLabel">Materiale</label>
+                                <select id="magMateriale">
+                                    <option value="PLA">PLA</option>
+                                    <option value="PLA+">PLA+</option>
+                                    <option value="PETG">PETG</option>
+                                    <option value="ABS">ABS</option>
+                                    <option value="ASA">ASA</option>
+                                    <option value="TPU">TPU</option>
+                                    <option value="PA/Nylon">PA/Nylon</option>
+                                    <option value="PC">PC</option>
+                                    <option value="Altro">Altro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="magMarca">Marca / Nome Articolo</label>
+                            <input type="text" id="magMarca" placeholder="Es. Bambu Lab, eSUN, Sunlu..." required>
+                        </div>
+
+                        <div class="row-2" id="magColoreRow">
+                            <div class="form-group">
+                                <label for="magColoreNome">Colore / Variante</label>
+                                <input type="text" id="magColoreNome" placeholder="Es. Nero Opaco">
+                            </div>
+                            <div class="form-group">
+                                <label for="magColoreHex">Tinta</label>
+                                <input type="color" id="magColoreHex" value="#3b82f6">
+                            </div>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="magPesoIniziale" id="magInizialeLabel">Peso Bobina (g)</label>
+                                <input type="number" id="magPesoIniziale" value="1000" min="1" step="1" required oninput="sincronizzaRimanenteMagazzino()">
+                            </div>
+                            <div class="form-group">
+                                <label for="magPesoRimanente" id="magRimanenteLabel">Rimanente (g)</label>
+                                <input type="number" id="magPesoRimanente" value="1000" min="0" step="1" required>
+                            </div>
+                        </div>
+
+                        <div class="row-3">
+                            <div class="form-group">
+                                <label for="magPrezzo">Prezzo (€)</label>
+                                <input type="number" id="magPrezzo" step="0.01" min="0" placeholder="22.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="magSoglia" id="magSogliaLabel">Soglia (g)</label>
+                                <input type="number" id="magSoglia" min="0" step="1" value="200">
+                            </div>
+                            <div class="form-group" id="magDiametroWrap">
+                                <label for="magDiametro">Diametro</label>
+                                <select id="magDiametro">
+                                    <option value="1.75mm">1.75 mm</option>
+                                    <option value="2.85mm">2.85 mm</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="form-group">
+                                <label for="magPosizione">Posizione / Rack</label>
+                                <input type="text" id="magPosizione" placeholder="Es. AMS 1 / Drybox">
+                            </div>
+                            <div class="form-group">
+                                <label for="magFornitore">Fornitore / Lotto</label>
+                                <input type="text" id="magFornitore" placeholder="Es. Amazon / Store">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="magNote">Note Tecniche</label>
+                            <input type="text" id="magNote" placeholder="Es. 215°C / Bed 60°C, essiccato">
+                        </div>
+
+                        <button type="submit" class="btn-primary">Salva in Magazzino</button>
+                    </form>
+                </div>
+
+                <!-- LISTA BOBINE / MAGAZZINO -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🧵 Inventario Magazzino</h2>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div class="view-toggle">
+                                <button id="btnViewCards" class="active" onclick="impostaVistaMagazzino('cards')">Schede</button>
+                                <button id="btnViewTable" onclick="impostaVistaMagazzino('table')">Tabella</button>
+                            </div>
+                            <button class="btn-secondary" onclick="esportaMagazzinoCSV()">⬇️ Esporta CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-wrap">
+                            <input type="text" id="cercaMagazzino" placeholder="🔍 Cerca marca, colore, materiale, posizione..." oninput="renderMagazzino()">
+                        </div>
+                        <div class="sort-wrap">
+                            <select id="ordinaMagazzino" onchange="renderMagazzino()">
+                                <option value="rimanente_asc">Rimanenza: Crescente</option>
+                                <option value="rimanente_desc">Rimanenza: Decrescente</option>
+                                <option value="materiale">Per Materiale</option>
+                                <option value="marca">Per Marca / Nome</option>
+                                <option value="recenti">Più recenti</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filters" id="magMatFilters">
+                        <button class="filter-btn active" onclick="impostaFiltroMatMagazzino('Tutti', this)">Tutti</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('PLA', this)">PLA / PLA+</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('PETG', this)">PETG</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('ABS/ASA', this)">ABS / ASA</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('TPU', this)">TPU</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('Resina', this)">Resina</button>
+                        <button class="filter-btn" onclick="impostaFiltroMatMagazzino('Ricambi', this)">Ricambi</button>
+                        <button class="filter-btn" id="btnFilterLowStock" onclick="impostaFiltroStatoMagazzino('Bassa', this)">⚠️ Scorta Bassa</button>
+                        <button class="filter-btn" onclick="impostaFiltroStatoMagazzino('Esaurite', this)">⛔ Esaurite</button>
+                    </div>
+
+                    <div id="magazzinoCardsContainer" class="spool-grid"></div>
+
+                    <div id="magazzinoTableContainer" class="table-wrapper hidden">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Articolo / Bobina</th>
+                                    <th>Materiale</th>
+                                    <th>Disponibilità</th>
+                                    <th>Costo</th>
+                                    <th>Posizione</th>
+                                    <th>Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="magazzinoTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyMagazzino" class="empty-state hidden">
+                        <span class="emoji">📦</span>
+                        <p>Nessun articolo in magazzino per i filtri selezionati.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODALE MODIFICA STAMPA -->
+    <div id="editPrintModal" class="modal-backdrop hidden" onclick="chiudiModaleSeBackdrop(event, 'editPrintModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>✏️ Modifica Stampa</h3>
+                <button class="modal-close" onclick="chiudiModale('editPrintModal')">&times;</button>
+            </div>
+            <form id="editPrintForm">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label>Nome Oggetto</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <input type="text" id="edit-cliente" required>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Prezzo Unit. (€)</label>
+                        <input type="number" step="0.01" min="0" id="edit-prezzo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantità</label>
+                        <input type="number" min="1" id="edit-quantita" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Bobina Magazzino</label>
+                    <select id="edit-bobinaSelect" onchange="onSelezioneBobinaModificaStampa()">
+                        <option value="">— Nessuna / Standard —</option>
+                    </select>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Stato</label>
+                        <select id="edit-stato">
+                            <option value="Da Stampare">Da Stampare</option>
+                            <option value="In Corso">In Corso</option>
+                            <option value="Pronto">Pronto</option>
+                            <option value="Consegnato">Consegnato</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Materiale</label>
+                        <select id="edit-materiale">
+                            <option value="PLA">PLA</option>
+                            <option value="PLA+">PLA+</option>
+                            <option value="PETG">PETG</option>
+                            <option value="ABS/ASA">ABS/ASA</option>
+                            <option value="TPU">TPU</option>
+                            <option value="PA/Nylon">PA/Nylon</option>
+                            <option value="Resina">Resina</option>
+                            <option value="Altro">Altro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Peso cad. (g / ml)</label>
+                        <input type="number" step="1" min="0" id="edit-peso">
+                    </div>
+                    <div class="form-group">
+                        <label>Tempo cad. (h)</label>
+                        <input type="number" step="0.1" min="0" id="edit-oreStampa">
+                    </div>
+                </div>
+                <div class="row-2">
                     <div class="form-group">
                         <label>Data</label>
-                        <input type="date" id="dataOrdine">
+                        <input type="date" id="edit-data">
                     </div>
                     <div class="form-group">
-                        <label>Note</label>
-                        <input type="text" id="note" placeholder="Colore, impostazioni...">
+                        <label>Pagato</label>
+                        <select id="edit-pagato">
+                            <option value="false">Da Pagare</option>
+                            <option value="true">Pagato</option>
+                        </select>
                     </div>
-                    <button type="submit">Aggiungi Stampa</button>
-                </form>
-            </div>
-
-            <div class="card">
-                <div class="search-box">
-                    <input type="text" id="cercaInput" placeholder="🔍 Cerca oggetto o cliente..." oninput="render()">
                 </div>
-                <div class="filters">
-                    <button class="filter-btn active" onclick="impostaFiltro('Tutti', this)">Tutti</button>
-                    <button class="filter-btn" onclick="impostaFiltro('Da Stampare', this)">Da Stampare</button>
-                    <button class="filter-btn" onclick="impostaFiltro('In Corso', this)">In Corso</button>
-                    <button class="filter-btn" onclick="impostaFiltro('Pronto', this)">Pronti</button>
-                    <button class="filter-btn" onclick="impostaFiltro('Consegnato', this)">Consegnati</button>
+                <div class="form-group">
+                    <label>Note</label>
+                    <input type="text" id="edit-note">
                 </div>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Oggetto</th>
-                                <th>Cliente</th>
-                                <th>Totale</th>
-                                <th>Info</th>
-                                <th>Stato</th>
-                                <th>Azioni</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaStampe"></tbody>
-                    </table>
+                <div id="edit-deductWrap" class="hidden">
+                    <label class="checkbox-line">
+                        <input type="checkbox" id="edit-scalaOra">
+                        <span>Scala ora il peso dalla bobina selezionata</span>
+                    </label>
                 </div>
-            </div>
+                <div id="edit-alreadyDeductedBadge" class="hidden" style="margin-bottom:10px;">
+                    <span class="badge badge-green">✓ Filamento già scalato dal magazzino</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="chiudiModale('editPrintModal')">Annulla</button>
+                    <button type="submit" class="btn-primary" style="width:auto;">Salva Modifiche</button>
+                </div>
+            </form>
         </div>
     </div>
+
+    <!-- MODALE MODIFICA ARTICOLO MAGAZZINO -->
+    <div id="editMagModal" class="modal-backdrop hidden" onclick="chiudiModaleSeBackdrop(event, 'editMagModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>✏️ Modifica Articolo Magazzino</h3>
+                <button class="modal-close" onclick="chiudiModale('editMagModal')">&times;</button>
+            </div>
+            <form id="editMagForm">
+                <input type="hidden" id="emag-id">
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Tipologia</label>
+                        <select id="emag-tipo" onchange="aggiornaFormMagazzino('emag')">
+                            <option value="Filamento">Bobina Filamento</option>
+                            <option value="Resina">Resina SLA/MSLA</option>
+                            <option value="Ricambi">Ricambi / Accessori</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="emagMaterialeWrap">
+                        <label id="emagMaterialeLabel">Materiale</label>
+                        <select id="emag-materiale"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Marca / Nome Articolo</label>
+                    <input type="text" id="emag-marca" required>
+                </div>
+                <div class="row-2" id="emagColoreRow">
+                    <div class="form-group">
+                        <label>Colore / Variante</label>
+                        <input type="text" id="emag-coloreNome">
+                    </div>
+                    <div class="form-group">
+                        <label>Tinta</label>
+                        <input type="color" id="emag-coloreHex">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label id="emagInizialeLabel">Peso Bobina (g)</label>
+                        <input type="number" id="emag-iniziale" min="1" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="emagRimanenteLabel">Rimanente (g)</label>
+                        <input type="number" id="emag-rimanente" min="0" step="1" required>
+                    </div>
+                </div>
+                <div class="row-3">
+                    <div class="form-group">
+                        <label>Prezzo (€)</label>
+                        <input type="number" id="emag-prezzo" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label id="emagSogliaLabel">Soglia (g)</label>
+                        <input type="number" id="emag-soglia" min="0" step="1">
+                    </div>
+                    <div class="form-group" id="emagDiametroWrap">
+                        <label>Diametro</label>
+                        <select id="emag-diametro">
+                            <option value="1.75mm">1.75 mm</option>
+                            <option value="2.85mm">2.85 mm</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Posizione / Rack</label>
+                        <input type="text" id="emag-posizione">
+                    </div>
+                    <div class="form-group">
+                        <label>Fornitore / Lotto</label>
+                        <input type="text" id="emag-fornitore">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Note Tecniche</label>
+                    <input type="text" id="emag-note">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="chiudiModale('editMagModal')">Annulla</button>
+                    <button type="submit" class="btn-primary" style="width:auto;">Salva Modifiche</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE MOVIMENTO / CONSUMO RAPIDO MAGAZZINO -->
+    <div id="stockAdjustModal" class="modal-backdrop hidden" onclick="chiudiModaleSeBackdrop(event, 'stockAdjustModal')">
+        <div class="modal-card" style="max-width:420px;">
+            <div class="modal-header">
+                <h3 id="adj-title">⚖️ Aggiorna Giacenza</h3>
+                <button class="modal-close" onclick="chiudiModale('stockAdjustModal')">&times;</button>
+            </div>
+            <input type="hidden" id="adj-id">
+            <p id="adj-subtitle" style="color:var(--subtext); font-size:0.88rem; margin-bottom:14px;"></p>
+
+            <label>Variazione rapida</label>
+            <div class="preset-row" id="adj-presets"></div>
+
+            <form id="stockAdjustForm">
+                <div class="form-group">
+                    <label id="adj-label">Nuova quantità rimanente</label>
+                    <input type="number" id="adj-nuovoValore" min="0" step="1" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="chiudiModale('stockAdjustModal')">Annulla</button>
+                    <button type="submit" class="btn-primary" style="width:auto;">Applica</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE IMPOSTAZIONI -->
+    <div id="settingsModal" class="modal-backdrop hidden" onclick="chiudiModaleSeBackdrop(event, 'settingsModal')">
+        <div class="modal-card" style="max-width:460px;">
+            <div class="modal-header">
+                <h3>⚙️ Impostazioni &amp; Backup</h3>
+                <button class="modal-close" onclick="chiudiModale('settingsModal')">&times;</button>
+            </div>
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label for="set-costoKg">Costo Filamento Standard (€/kg)</label>
+                    <input type="number" step="0.5" min="0" id="set-costoKg" required>
+                    <small style="color:var(--subtext); font-size:0.75rem;">Usato quando non selezioni una bobina specifica dal magazzino.</small>
+                </div>
+                <div class="form-group">
+                    <label for="set-energiaOra">Costo Energia / Usura (€/ora di stampa)</label>
+                    <input type="number" step="0.05" min="0" id="set-energiaOra" required>
+                    <small style="color:var(--subtext); font-size:0.75rem;">Imposta 0 per escludere l'energia dal calcolo profitto.</small>
+                </div>
+                <div class="form-group">
+                    <label for="set-sogliaDefault">Soglia Scorta Bassa predefinita (g / ml)</label>
+                    <input type="number" step="10" min="0" id="set-sogliaDefault" required>
+                </div>
+                <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-secondary" onclick="esportaStampeCSV()">CSV Stampe</button>
+                        <button type="button" class="btn-secondary" onclick="esportaMagazzinoCSV()">CSV Magazzino</button>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-secondary" onclick="chiudiModale('settingsModal')">Chiudi</button>
+                        <button type="submit" class="btn-primary" style="width:auto;">Salva</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer"></div>
 
     <script>
         const firebaseConfig = {
@@ -208,154 +1157,1150 @@
         const auth = firebase.auth();
         const db = firebase.database();
         const stampeRef = db.ref('stampe3d');
+        const magazzinoRef = db.ref('magazzino');
+        const impostazioniRef = db.ref('impostazioni');
 
-        const form = id => document.getElementById(id);
-        document.getElementById('dataOrdine').valueAsDate = new Date();
-        let filtroStatoAttuale = 'Tutti';
+        const el = id => document.getElementById(id);
 
+        let stampe = [];
+        let magazzino = [];
+        let impostazioni = {
+            costoKgDefault: 20,
+            costoEnergiaOra: 0,
+            sogliaScortaDefault: 200
+        };
+
+        let finestraAttuale = 'stampe';
+        let filtroStatoStampe = 'Tutti';
+        let filtroMatMagazzino = 'Tutti';
+        let filtroStatoMagazzino = 'Tutti';
+        let vistaMagazzino = 'cards';
+        let listenersAttivi = false;
+
+        const MATERIALI_FILAMENTO = ['PLA', 'PLA+', 'PETG', 'ABS', 'ASA', 'TPU', 'PA/Nylon', 'PC', 'Altro'];
+        const MATERIALI_RESINA = ['Standard', 'ABS-Like', 'Tough', 'Water-Washable', 'Flessibile', 'Altro'];
+        const CATEGORIE_RICAMBI = ['Ugelli / Nozzle', 'Piatto PEI', 'Hotend / Estrusore', 'Cinghie / Ventole', 'Adesivi / Pulizia', 'Altro'];
+
+        // Inizializzazioni iniziali
+        el('dataOrdine').valueAsDate = new Date();
+        aggiornaFormMagazzino('mag');
+        aggiornaFormMagazzino('emag');
+
+        // ---------------- UTILS ----------------
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parseNumeric(val) {
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            if (!val || val === '-') return 0;
+            const n = parseFloat(String(val).replace(',', '.').replace(/[^0-9.-]/g, ''));
+            return isNaN(n) ? 0 : n;
+        }
+
+        function toast(msg, tipo = 'info') {
+            const container = el('toastContainer');
+            const node = document.createElement('div');
+            node.className = `toast ${tipo}`;
+            node.textContent = msg;
+            container.appendChild(node);
+            setTimeout(() => {
+                node.style.opacity = '0';
+                node.style.transition = 'opacity 0.25s';
+                setTimeout(() => node.remove(), 250);
+            }, 3000);
+        }
+
+        function unitaArticolo(item) {
+            if (item.tipo === 'Resina') return 'ml';
+            if (item.tipo === 'Ricambi') return 'pz';
+            return 'g';
+        }
+
+        function costoUnitarioArticolo(item) {
+            const prezzo = parseNumeric(item.prezzo);
+            const iniziale = parseNumeric(item.pesoIniziale);
+            if (prezzo <= 0 || iniziale <= 0) return 0;
+            return prezzo / iniziale;
+        }
+
+        function isScortaBassa(item) {
+            const rem = parseNumeric(item.pesoRimanente);
+            const soglia = item.sogliaMinima !== undefined ? parseNumeric(item.sogliaMinima) : impostazioni.sogliaScortaDefault;
+            return rem > 0 && rem <= soglia;
+        }
+
+        function isEsaurito(item) {
+            return parseNumeric(item.pesoRimanente) <= 0;
+        }
+
+        function isOrdinePagato(s) {
+            if (s.pagato !== undefined && s.pagato !== null) return Boolean(s.pagato);
+            return s.stato === 'Consegnato';
+        }
+
+        function classeStato(stato) {
+            switch (stato) {
+                case 'In Corso': return 'st-in-corso';
+                case 'Pronto': return 'st-pronto';
+                case 'Consegnato': return 'st-consegnato';
+                default: return 'st-da-stampare';
+            }
+        }
+
+        function ordineStatoRank(stato) {
+            const map = { 'In Corso': 1, 'Da Stampare': 2, 'Pronto': 3, 'Consegnato': 4 };
+            return map[stato] || 9;
+        }
+
+        // ---------------- AUTH & SYNC ----------------
         function loginGoogle() {
             const provider = new firebase.auth.GoogleAuthProvider();
             auth.signInWithPopup(provider).catch((error) => {
-                form('loginError').innerText = "Errore durante l'accesso con Google: " + error.message;
+                el('loginError').innerText = "Errore durante l'accesso con Google: " + error.message;
             });
         }
 
-        function logout() { auth.signOut(); }
+        function logout() {
+            auth.signOut();
+        }
 
         auth.onAuthStateChanged((user) => {
             if (user) {
-                form('loginScreen').classList.add('hidden');
-                form('appScreen').classList.remove('hidden');
-                caricaDati();
+                el('loginScreen').classList.add('hidden');
+                el('appScreen').classList.remove('hidden');
+                el('userName').textContent = user.displayName || user.email || 'Utente';
+                if (user.photoURL) {
+                    el('userAvatar').src = user.photoURL;
+                    el('userAvatar').classList.remove('hidden');
+                } else {
+                    el('userAvatar').classList.add('hidden');
+                }
+                attivaListeners();
+                ripristinaFinestraDaHash();
             } else {
-                form('loginScreen').classList.remove('hidden');
-                form('appScreen').classList.add('hidden');
+                disattivaListeners();
+                el('loginScreen').classList.remove('hidden');
+                el('appScreen').classList.add('hidden');
             }
         });
 
-        let stampe = [];
+        function attivaListeners() {
+            if (listenersAttivi) return;
+            listenersAttivi = true;
 
-        function caricaDati() {
             stampeRef.on('value', (snapshot) => {
                 const data = snapshot.val();
                 stampe = [];
                 if (data) {
-                    Object.keys(data).forEach(key => {
-                        stampe.push({ id: key, ...data[key] });
+                    Object.keys(data).forEach((key, idx) => {
+                        stampe.push({ id: key, _ord: idx, ...data[key] });
                     });
                     stampe.reverse();
                 }
-                render();
+                aggiornaSuggerimentiClienti();
+                renderStampe();
+            });
+
+            magazzinoRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                magazzino = [];
+                if (data) {
+                    Object.keys(data).forEach((key, idx) => {
+                        magazzino.push({ id: key, _ord: idx, ...data[key] });
+                    });
+                    magazzino.reverse();
+                }
+                aggiornaSelettoriBobine();
+                aggiornaBadgeMagazzino();
+                aggiornaAnteprimaPreventivo();
+                renderMagazzino();
+            });
+
+            impostazioniRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    impostazioni = {
+                        costoKgDefault: data.costoKgDefault !== undefined ? parseNumeric(data.costoKgDefault) : 20,
+                        costoEnergiaOra: data.costoEnergiaOra !== undefined ? parseNumeric(data.costoEnergiaOra) : 0,
+                        sogliaScortaDefault: data.sogliaScortaDefault !== undefined ? parseNumeric(data.sogliaScortaDefault) : 200
+                    };
+                }
+                aggiornaAnteprimaPreventivo();
+                renderStampe();
+                renderMagazzino();
             });
         }
 
-        form('printForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const qta = parseInt(form('quantita').value) || 1;
-            const prezzoUnitario = parseFloat(form('prezzo').value) || 0;
-            const pesoCad = parseFloat(form('peso').value) || 0;
-            
-            // Stima costo materiale (supponendo circa 20€ al kg / 0.02€ al grammo)
-            const costoMaterialeStimato = (pesoCad * qta) * 0.02;
+        function disattivaListeners() {
+            if (!listenersAttivi) return;
+            stampeRef.off();
+            magazzinoRef.off();
+            impostazioniRef.off();
+            listenersAttivi = false;
+        }
 
-            const nuovaStampa = {
-                nome: form('nome').value,
-                cliente: form('cliente').value,
-                prezzoTotale: prezzoUnitario * qta,
-                quantita: qta,
-                stato: form('stato').value,
-                peso: pesoCad ? pesoCad + 'g' : '-',
-                materiale: form('materiale').value,
-                oreStampa: form('oreStampa').value ? form('oreStampa').value + 'h' : '-',
-                costoMateriale: costoMaterialeStimato,
-                data: form('dataOrdine').value || '-',
-                note: form('note').value
-            };
-            stampeRef.push(nuovaStampa);
-            form('printForm').reset();
-            form('quantita').value = '1';
-            form('dataOrdine').valueAsDate = new Date();
-        });
-
-        function cancella(id) {
-            if(confirm('Vuoi eliminare questa stampa?')) {
-                db.ref('stampe3d/' + id).remove();
+        // ---------------- NAVIGAZIONE FINESTRE ----------------
+        function cambiaFinestra(nome) {
+            finestraAttuale = nome === 'magazzino' ? 'magazzino' : 'stampe';
+            el('view-stampe').classList.toggle('hidden', finestraAttuale !== 'stampe');
+            el('view-magazzino').classList.toggle('hidden', finestraAttuale !== 'magazzino');
+            el('tab-stampe').classList.toggle('active', finestraAttuale === 'stampe');
+            el('tab-magazzino').classList.toggle('active', finestraAttuale === 'magazzino');
+            el('headerSubtitle').textContent = finestraAttuale === 'magazzino'
+                ? 'Gestione bobine, resine, scorte e costi'
+                : 'Gestione ordini, stato stampe e profitti';
+            if (window.location.hash !== '#' + finestraAttuale) {
+                history.replaceState(null, '', '#' + finestraAttuale);
             }
         }
 
+        function ripristinaFinestraDaHash() {
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'magazzino' || hash === 'stampe') {
+                cambiaFinestra(hash);
+            } else {
+                cambiaFinestra('stampe');
+            }
+        }
+
+        window.addEventListener('hashchange', ripristinaFinestraDaHash);
+
+        // ---------------- INTEGRAZIONE BOBINE <-> STAMPE ----------------
+        function popolaSelectBobine(selectEl, selectedId = '') {
+            const prev = selectedId || selectEl.value;
+            selectEl.innerHTML = '<option value="">— Nessuna / Usa costo standard —</option>';
+            const materialiConsumabili = magazzino.filter(m => m.tipo !== 'Ricambi');
+            materialiConsumabili.forEach(m => {
+                const unit = unitaArticolo(m);
+                const rem = parseNumeric(m.pesoRimanente);
+                const kgCost = (costoUnitarioArticolo(m) * 1000).toFixed(2);
+                const labelColore = m.coloreNome ? ` ${m.coloreNome}` : '';
+                const statusTxt = rem <= 0 ? ' [ESAURITA]' : ` (${rem}${unit})`;
+                const costTxt = parseNumeric(m.prezzo) > 0 ? ` • €${kgCost}/kg` : '';
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `[${m.materiale || m.tipo}] ${m.marca}${labelColore}${statusTxt}${costTxt}`;
+                if (m.id === prev) opt.selected = true;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function aggiornaSelettoriBobine() {
+            popolaSelectBobine(el('bobinaSelect'));
+            popolaSelectBobine(el('edit-bobinaSelect'));
+        }
+
+        function mappaMaterialeStampa(matMagazzino, tipoMagazzino) {
+            if (tipoMagazzino === 'Resina') return 'Resina';
+            if (matMagazzino === 'ABS' || matMagazzino === 'ASA') return 'ABS/ASA';
+            const validi = ['PLA', 'PLA+', 'PETG', 'ABS/ASA', 'TPU', 'PA/Nylon', 'Resina', 'Altro'];
+            return validi.includes(matMagazzino) ? matMagazzino : 'Altro';
+        }
+
+        function onSelezioneBobinaNuovaStampa() {
+            const bobinaId = el('bobinaSelect').value;
+            const wrap = el('scalaMagazzinoWrap');
+            if (bobinaId) {
+                wrap.classList.remove('hidden');
+                const bobina = magazzino.find(b => b.id === bobinaId);
+                if (bobina) {
+                    el('materiale').value = mappaMaterialeStampa(bobina.materiale, bobina.tipo);
+                }
+            } else {
+                wrap.classList.add('hidden');
+            }
+            aggiornaAnteprimaPreventivo();
+        }
+
+        function calcolaCostoStimato(pesoCad, qta, oreCad, bobinaId) {
+            const pesoTot = (pesoCad || 0) * (qta || 1);
+            const oreTot = (oreCad || 0) * (qta || 1);
+            let costoPerGrammo = (impostazioni.costoKgDefault || 20) / 1000;
+            if (bobinaId) {
+                const bobina = magazzino.find(b => b.id === bobinaId);
+                if (bobina) {
+                    const c = costoUnitarioArticolo(bobina);
+                    if (c > 0) costoPerGrammo = c;
+                }
+            }
+            const costoMat = pesoTot * costoPerGrammo;
+            const costoEnergia = oreTot * (impostazioni.costoEnergiaOra || 0);
+            return costoMat + costoEnergia;
+        }
+
+        function aggiornaAnteprimaPreventivo() {
+            const prezzo = parseFloat(el('prezzo').value) || 0;
+            const qta = parseInt(el('quantita').value, 10) || 1;
+            const peso = parseFloat(el('peso').value) || 0;
+            const ore = parseFloat(el('oreStampa').value) || 0;
+            const bobinaId = el('bobinaSelect').value;
+
+            const totale = prezzo * qta;
+            const costo = calcolaCostoStimato(peso, qta, ore, bobinaId);
+            const profitto = totale - costo;
+
+            el('prev-totale').textContent = `€ ${totale.toFixed(2)}`;
+            el('prev-costo').textContent = `€ ${costo.toFixed(2)}`;
+            el('prev-profitto').textContent = `€ ${profitto.toFixed(2)}`;
+            el('prev-profitto').style.color = profitto >= 0 ? 'var(--success)' : 'var(--danger)';
+        }
+
+        function scalaDaMagazzino(bobinaId, quantitaDaScalare) {
+            if (!bobinaId || quantitaDaScalare <= 0) return false;
+            const bobina = magazzino.find(b => b.id === bobinaId);
+            if (!bobina) return false;
+            const attuale = parseNumeric(bobina.pesoRimanente);
+            const nuovo = Math.max(0, Math.round((attuale - quantitaDaScalare) * 10) / 10);
+            db.ref('magazzino/' + bobinaId).update({ pesoRimanente: nuovo });
+            return { nome: `${bobina.marca}${bobina.coloreNome ? ' ' + bobina.coloreNome : ''}`, nuovo, unit: unitaArticolo(bobina) };
+        }
+
+        // ---------------- STAMPE 3D: CRUD & RENDER ----------------
+        function aggiornaSuggerimentiClienti() {
+            const dl = el('clientiSuggeriti');
+            const unici = [...new Set(stampe.map(s => (s.cliente || '').trim()).filter(Boolean))].sort();
+            dl.innerHTML = '';
+            unici.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                dl.appendChild(opt);
+            });
+        }
+
+        el('printForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const qta = parseInt(el('quantita').value, 10) || 1;
+            const prezzoUnitario = parseFloat(el('prezzo').value) || 0;
+            const pesoCad = parseFloat(el('peso').value) || 0;
+            const oreCad = parseFloat(el('oreStampa').value) || 0;
+            const bobinaId = el('bobinaSelect').value || '';
+            const stato = el('stato').value;
+            const pagatoSel = el('pagatoSelect').value;
+
+            const bobina = bobinaId ? magazzino.find(b => b.id === bobinaId) : null;
+            const costoMaterialeStimato = calcolaCostoStimato(pesoCad, qta, oreCad, bobinaId);
+
+            const deveScalare = Boolean(bobina && el('scalaMagazzino').checked && pesoCad > 0);
+            let pagatoBool = stato === 'Consegnato';
+            if (pagatoSel === 'true') pagatoBool = true;
+            if (pagatoSel === 'false') pagatoBool = false;
+
+            const nuovaStampa = {
+                nome: el('nome').value.trim(),
+                cliente: el('cliente').value.trim(),
+                prezzoUnitario: prezzoUnitario,
+                prezzoTotale: Math.round(prezzoUnitario * qta * 100) / 100,
+                quantita: qta,
+                stato: stato,
+                pagato: pagatoBool,
+                peso: pesoCad ? pesoCad + 'g' : '-',
+                materiale: el('materiale').value,
+                oreStampa: oreCad ? oreCad + 'h' : '-',
+                costoMateriale: Math.round(costoMaterialeStimato * 100) / 100,
+                data: el('dataOrdine').value || '-',
+                note: el('note').value.trim(),
+                bobinaId: bobina ? bobina.id : '',
+                bobinaNome: bobina ? `${bobina.marca}${bobina.coloreNome ? ' ' + bobina.coloreNome : ''}` : '',
+                bobinaColore: bobina ? (bobina.coloreHex || '#3b82f6') : '',
+                filamentoScalato: deveScalare
+            };
+
+            stampeRef.push(nuovaStampa);
+
+            if (deveScalare) {
+                const res = scalaDaMagazzino(bobina.id, pesoCad * qta);
+                if (res) {
+                    toast(`Stampa aggiunta! Scalati ${pesoCad * qta}${res.unit} da ${res.nome} (rimasti ${res.nuovo}${res.unit}).`, 'success');
+                }
+            } else {
+                toast('Stampa aggiunta con successo!', 'success');
+            }
+
+            el('printForm').reset();
+            el('quantita').value = '1';
+            el('dataOrdine').valueAsDate = new Date();
+            el('scalaMagazzinoWrap').classList.add('hidden');
+            el('scalaMagazzino').checked = true;
+            aggiornaAnteprimaPreventivo();
+        });
+
         function cambiaStato(id, nuovoStato) {
-            db.ref('stampe3d/' + id).update({ stato: nuovoStato });
+            const updates = { stato: nuovoStato };
+            const item = stampe.find(s => s.id === id);
+            if (nuovoStato === 'Consegnato' && item && item.pagato === undefined) {
+                updates.pagato = true;
+            }
+            db.ref('stampe3d/' + id).update(updates);
+            toast(`Stato aggiornato a "${nuovoStato}"`);
         }
 
-        function impostaFiltro(stato, btn) {
-            filtroStatoAttuale = stato;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        function togglePagato(id) {
+            const item = stampe.find(s => s.id === id);
+            if (!item) return;
+            const nuovoVal = !isOrdinePagato(item);
+            db.ref('stampe3d/' + id).update({ pagato: nuovoVal });
+            toast(nuovoVal ? 'Ordine segnato come Pagato' : 'Ordine segnato come Da Pagare', nuovoVal ? 'success' : 'warning');
+        }
+
+        function cancellaStampa(id) {
+            const item = stampe.find(s => s.id === id);
+            if (confirm(`Vuoi eliminare la stampa "${item ? item.nome : ''}"?`)) {
+                db.ref('stampe3d/' + id).remove();
+                toast('Stampa eliminata', 'danger');
+            }
+        }
+
+        function duplicaStampa(id) {
+            const s = stampe.find(x => x.id === id);
+            if (!s) return;
+            const copia = { ...s };
+            delete copia.id;
+            delete copia._ord;
+            copia.stato = 'Da Stampare';
+            copia.pagato = false;
+            copia.filamentoScalato = false;
+            copia.data = new Date().toISOString().slice(0, 10);
+            stampeRef.push(copia);
+            toast(`Ordine "${s.nome}" duplicato come Da Stampare!`, 'success');
+        }
+
+        function impostaFiltroStampe(stato, btn) {
+            filtroStatoStampe = stato;
+            el('stampeFilters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            render();
+            renderStampe();
         }
 
-        function inviaWhatsApp(nome, cliente, prezzo, stato) {
-            const testo = `Ciao ${cliente}! Ti aggiorno sul tuo ordine di stampa 3D ("${nome}"). Stato attuale: *${stato}*. Totale: € ${prezzo.toFixed(2)}. Grazie!`;
-            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(testo)}`;
-            window.open(url, '_blank');
+        function inviaWhatsApp(id) {
+            const s = stampe.find(x => x.id === id);
+            if (!s) return;
+            const prezzo = Number(s.prezzoTotale || 0).toFixed(2);
+            let testo = `Ciao ${s.cliente}! Ti aggiorno sul tuo ordine di stampa 3D ("${s.nome}").`;
+            if (s.stato === 'Pronto') {
+                testo += ` È *Pronto* per il ritiro/consegna!`;
+            } else {
+                testo += ` Stato attuale: *${s.stato}*.`;
+            }
+            testo += ` Totale: € ${prezzo}. Grazie!`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(testo)}`, '_blank');
         }
 
-        function render() {
-            const tbody = form('listaStampe');
+        function apriModificaStampa(id) {
+            const s = stampe.find(x => x.id === id);
+            if (!s) return;
+            const qta = parseInt(s.quantita, 10) || 1;
+            const prezzoUnit = s.prezzoUnitario !== undefined
+                ? parseNumeric(s.prezzoUnitario)
+                : Math.round(((s.prezzoTotale || 0) / qta) * 100) / 100;
+
+            el('edit-id').value = s.id;
+            el('edit-nome').value = s.nome || '';
+            el('edit-cliente').value = s.cliente || '';
+            el('edit-prezzo').value = prezzoUnit;
+            el('edit-quantita').value = qta;
+            popolaSelectBobine(el('edit-bobinaSelect'), s.bobinaId || '');
+            el('edit-stato').value = s.stato || 'Da Stampare';
+            el('edit-materiale').value = s.materiale || 'PLA';
+            el('edit-peso').value = parseNumeric(s.peso) || '';
+            el('edit-oreStampa').value = parseNumeric(s.oreStampa) || '';
+            el('edit-data').value = (s.data && s.data !== '-') ? s.data : '';
+            el('edit-pagato').value = isOrdinePagato(s) ? 'true' : 'false';
+            el('edit-note').value = s.note || '';
+
+            el('edit-scalaOra').checked = false;
+            el('edit-alreadyDeductedBadge').classList.toggle('hidden', !s.filamentoScalato);
+            onSelezioneBobinaModificaStampa();
+
+            el('editPrintModal').classList.remove('hidden');
+        }
+
+        function onSelezioneBobinaModificaStampa() {
+            const id = el('edit-id').value;
+            const s = stampe.find(x => x.id === id);
+            const bobinaId = el('edit-bobinaSelect').value;
+            const giaScalato = s && s.filamentoScalato;
+            el('edit-deductWrap').classList.toggle('hidden', !bobinaId || Boolean(giaScalato));
+            if (bobinaId) {
+                const bobina = magazzino.find(b => b.id === bobinaId);
+                if (bobina) el('edit-materiale').value = mappaMaterialeStampa(bobina.materiale, bobina.tipo);
+            }
+        }
+
+        el('editPrintForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = el('edit-id').value;
+            const s = stampe.find(x => x.id === id);
+            if (!s) return;
+
+            const qta = parseInt(el('edit-quantita').value, 10) || 1;
+            const prezzoUnit = parseFloat(el('edit-prezzo').value) || 0;
+            const pesoCad = parseFloat(el('edit-peso').value) || 0;
+            const oreCad = parseFloat(el('edit-oreStampa').value) || 0;
+            const bobinaId = el('edit-bobinaSelect').value || '';
+            const bobina = bobinaId ? magazzino.find(b => b.id === bobinaId) : null;
+            const costoStimato = calcolaCostoStimato(pesoCad, qta, oreCad, bobinaId);
+            const scalaOra = Boolean(bobina && !s.filamentoScalato && el('edit-scalaOra').checked && pesoCad > 0);
+
+            const updates = {
+                nome: el('edit-nome').value.trim(),
+                cliente: el('edit-cliente').value.trim(),
+                prezzoUnitario: prezzoUnit,
+                prezzoTotale: Math.round(prezzoUnit * qta * 100) / 100,
+                quantita: qta,
+                stato: el('edit-stato').value,
+                materiale: el('edit-materiale').value,
+                peso: pesoCad ? pesoCad + 'g' : '-',
+                oreStampa: oreCad ? oreCad + 'h' : '-',
+                costoMateriale: Math.round(costoStimato * 100) / 100,
+                data: el('edit-data').value || '-',
+                pagato: el('edit-pagato').value === 'true',
+                note: el('edit-note').value.trim(),
+                bobinaId: bobina ? bobina.id : '',
+                bobinaNome: bobina ? `${bobina.marca}${bobina.coloreNome ? ' ' + bobina.coloreNome : ''}` : '',
+                bobinaColore: bobina ? (bobina.coloreHex || '#3b82f6') : '',
+                filamentoScalato: Boolean(s.filamentoScalato || scalaOra)
+            };
+
+            db.ref('stampe3d/' + id).update(updates);
+            if (scalaOra) {
+                const res = scalaDaMagazzino(bobina.id, pesoCad * qta);
+                if (res) toast(`Modifiche salvate e scalati ${pesoCad * qta}${res.unit} da ${res.nome}!`, 'success');
+            } else {
+                toast('Stampa aggiornata!', 'success');
+            }
+            chiudiModale('editPrintModal');
+        });
+
+        function renderStampe() {
+            const tbody = el('listaStampe');
             tbody.innerHTML = '';
-            
-            const filtroTesto = form('cercaInput').value.toLowerCase();
-            let totaleIncasso = 0;
-            let daIncassare = 0;
-            let totaleCosti = 0;
-            let countTotali = 0;
+
+            // KPI Globali (su tutte le stampe)
+            let globalIncasso = 0;
+            let globalDaIncassare = 0;
+            let globalCosti = 0;
+            let codaCount = 0;
+            let codaOre = 0;
 
             stampe.forEach(s => {
-                const nomeOggetto = (s.nome || '').toLowerCase();
-                const nomeCliente = (s.cliente || '').toLowerCase();
+                const p = Number(s.prezzoTotale || 0);
+                const c = Number(s.costoMateriale || 0);
+                globalIncasso += p;
+                globalCosti += c;
+                if (!isOrdinePagato(s)) globalDaIncassare += p;
+                if (s.stato === 'Da Stampare' || s.stato === 'In Corso') {
+                    codaCount++;
+                    codaOre += parseNumeric(s.oreStampa) * (parseInt(s.quantita, 10) || 1);
+                }
+            });
 
-                // Filtri ricerca e stato
-                if (filtroTesto && !nomeOggetto.includes(filtroTesto) && !nomeCliente.includes(filtroTesto)) return;
-                if (filtroStatoAttuale !== 'Tutti' && s.stato !== filtroStatoAttuale) return;
+            el('st-totale').textContent = `€ ${globalIncasso.toFixed(2)}`;
+            el('st-consegno').textContent = `€ ${globalDaIncassare.toFixed(2)}`;
+            el('st-profitto').textContent = `€ ${(globalIncasso - globalCosti).toFixed(2)}`;
+            el('st-coda').textContent = codaCount;
+            el('st-coda-sub').textContent = `${codaOre.toFixed(1)}h di stampa in coda`;
 
-                const prezzo = s.prezzoTotale || 0;
-                const costoMat = s.costoMateriale || 0;
-                totaleIncasso += prezzo;
-                totaleCosti += costoMat;
-                if(s.stato !== 'Consegnato') daIncassare += prezzo;
-                countTotali++;
+            // Filtro & Ordinamento lista
+            const filtroTesto = (el('cercaInput').value || '').toLowerCase().trim();
+            const ordina = el('ordinaStampe').value;
 
-                const qtaBadge = s.quantita > 1 ? ` <span style="background:var(--accent); padding:1px 5px; border-radius:4px; font-size:0.7rem;">x${s.quantita}</span>` : '';
+            let filtrate = stampe.filter(s => {
+                if (filtroTesto) {
+                    const hay = `${s.nome || ''} ${s.cliente || ''} ${s.materiale || ''} ${s.note || ''} ${s.bobinaNome || ''}`.toLowerCase();
+                    if (!hay.includes(filtroTesto)) return false;
+                }
+                if (filtroStatoStampe === 'Da Pagare') return !isOrdinePagato(s);
+                if (filtroStatoStampe !== 'Tutti' && s.stato !== filtroStatoStampe) return false;
+                return true;
+            });
+
+            if (ordina === 'data_desc') {
+                filtrate.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+            } else if (ordina === 'data_asc') {
+                filtrate.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+            } else if (ordina === 'prezzo_desc') {
+                filtrate.sort((a, b) => (b.prezzoTotale || 0) - (a.prezzoTotale || 0));
+            } else if (ordina === 'stato') {
+                filtrate.sort((a, b) => ordineStatoRank(a.stato) - ordineStatoRank(b.stato));
+            }
+
+            let pesoMostrato = 0;
+            filtrate.forEach(s => {
+                const qta = parseInt(s.quantita, 10) || 1;
+                const prezzo = Number(s.prezzoTotale || 0);
+                const costo = Number(s.costoMateriale || 0);
+                const margine = prezzo - costo;
+                const pagato = isOrdinePagato(s);
+                pesoMostrato += parseNumeric(s.peso) * qta;
+
+                const qtaBadge = qta > 1 ? ` <span class="badge badge-blue">x${qta}</span>` : '';
+                const noteHtml = s.note ? `<div style="color:var(--subtext); font-size:0.76rem; margin-top:3px;">📝 ${escapeHtml(s.note)}</div>` : '';
+                const bobinaHtml = s.bobinaNome
+                    ? `<div style="margin-top:3px;"><span class="badge badge-gray"><span style="width:8px;height:8px;border-radius:50%;background:${escapeHtml(s.bobinaColore || '#3b82f6')};display:inline-block;"></span>${escapeHtml(s.bobinaNome)}${s.filamentoScalato ? ' ✓' : ''}</span></div>`
+                    : '';
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${s.nome}</strong>${qtaBadge}<br><small style="color:var(--subtext)">${s.data}</small></td>
-                    <td>${s.cliente}</td>
-                    <td><strong>€ ${prezzo.toFixed(2)}</strong></td>
-                    <td><small>${s.materiale} (${s.peso})<br>⏱️ ${s.oreStampa}</small></td>
                     <td>
-                        <select onchange="cambiaStato('${s.id}', this.value)" style="padding:4px; font-size:0.8rem;">
-                            <option value="Da Stampare" ${s.stato==='Da Stampare'?'selected':''}>Da Stampare</option>
-                            <option value="In Corso" ${s.stato==='In Corso'?'selected':''}>In Corso</option>
-                            <option value="Pronto" ${s.stato==='Pronto'?'selected':''}>Pronto</option>
-                            <option value="Consegnato" ${s.stato==='Consegnato'?'selected':''}>Consegnato</option>
+                        <strong>${escapeHtml(s.nome)}</strong>${qtaBadge}
+                        <div style="color:var(--subtext); font-size:0.76rem;">📅 ${escapeHtml(s.data || '-')}</div>
+                        ${noteHtml}
+                    </td>
+                    <td>${escapeHtml(s.cliente)}</td>
+                    <td>
+                        <strong>€ ${prezzo.toFixed(2)}</strong>
+                        <div style="font-size:0.74rem; color:${margine >= 0 ? 'var(--success)' : 'var(--danger)'};">Margine € ${margine.toFixed(2)}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-purple">${escapeHtml(s.materiale || '-')}</span>
+                        <small style="color:var(--subtext); margin-left:4px;">${escapeHtml(s.peso || '-')}</small>
+                        <div style="font-size:0.76rem; color:var(--subtext); margin-top:3px;">⏱️ ${escapeHtml(s.oreStampa || '-')}</div>
+                        ${bobinaHtml}
+                    </td>
+                    <td>
+                        <select class="status-select ${classeStato(s.stato)}" onchange="cambiaStato('${s.id}', this.value)">
+                            <option value="Da Stampare" ${s.stato === 'Da Stampare' ? 'selected' : ''}>Da Stampare</option>
+                            <option value="In Corso" ${s.stato === 'In Corso' ? 'selected' : ''}>In Corso</option>
+                            <option value="Pronto" ${s.stato === 'Pronto' ? 'selected' : ''}>Pronto</option>
+                            <option value="Consegnato" ${s.stato === 'Consegnato' ? 'selected' : ''}>Consegnato</option>
                         </select>
+                        <div style="margin-top:5px;">
+                            <button class="pay-pill ${pagato ? 'paid' : 'unpaid'}" onclick="togglePagato('${s.id}')">
+                                ${pagato ? '✓ Pagato' : '⏳ Da Pagare'}
+                            </button>
+                        </div>
                     </td>
                     <td>
                         <div class="actions-cell">
-                            <button class="btn-action btn-wa" title="Invia promemoria WhatsApp" onclick="inviaWhatsApp('${s.nome}', '${s.cliente}', ${prezzo}, '${s.stato}')">💬</button>
-                            <button class="btn-action btn-del" title="Elimina" onclick="cancella('${s.id}')">🗑️</button>
+                            <button class="btn-action btn-wa" title="Invia WhatsApp" onclick="inviaWhatsApp('${s.id}')">💬</button>
+                            <button class="btn-action" title="Modifica" onclick="apriModificaStampa('${s.id}')">✏️</button>
+                            <button class="btn-action" title="Duplica" onclick="duplicaStampa('${s.id}')">📋</button>
+                            <button class="btn-action btn-del" title="Elimina" onclick="cancellaStampa('${s.id}')">🗑️</button>
                         </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            form('st-totale').innerText = `€ ${totaleIncasso.toFixed(2)}`;
-            form('st-consegno').innerText = `€ ${daIncassare.toFixed(2)}`;
-            form('st-profitto').innerText = `€ ${(totaleIncasso - totaleCosti).toFixed(2)}`;
-            form('st-count').innerText = countTotali;
+            el('st-count').textContent = filtrate.length;
+            el('st-peso-sub').textContent = `${Math.round(pesoMostrato)}g filamento totale`;
+            el('emptyStampe').classList.toggle('hidden', filtrate.length > 0);
         }
+
+        // ---------------- MAGAZZINO: FORM DINAMICO, CRUD & RENDER ----------------
+        function aggiornaFormMagazzino(prefix) {
+            const isEdit = prefix === 'emag';
+            const tipo = el(isEdit ? 'emag-tipo' : 'magTipo').value;
+            const matSelect = el(isEdit ? 'emag-materiale' : 'magMateriale');
+            const matLabel = el(prefix + 'MaterialeLabel');
+            const coloreRow = el(prefix + 'ColoreRow');
+            const diamWrap = el(prefix + 'DiametroWrap');
+            const initLabel = el(prefix + 'InizialeLabel');
+            const remLabel = el(prefix + 'RimanenteLabel');
+            const sogliaLabel = el(prefix + 'SogliaLabel');
+
+            const valPrecedente = matSelect.value;
+            matSelect.innerHTML = '';
+
+            let opzioni = MATERIALI_FILAMENTO;
+            if (tipo === 'Resina') opzioni = MATERIALI_RESINA;
+            if (tipo === 'Ricambi') opzioni = CATEGORIE_RICAMBI;
+
+            opzioni.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o;
+                opt.textContent = o;
+                matSelect.appendChild(opt);
+            });
+            if (opzioni.includes(valPrecedente)) matSelect.value = valPrecedente;
+
+            if (tipo === 'Filamento') {
+                matLabel.textContent = 'Materiale';
+                coloreRow.classList.remove('hidden');
+                diamWrap.classList.remove('hidden');
+                initLabel.textContent = 'Peso Bobina (g)';
+                remLabel.textContent = 'Rimanente (g)';
+                sogliaLabel.textContent = 'Soglia (g)';
+                if (!isEdit && el('magPesoIniziale').value === '5') {
+                    el('magPesoIniziale').value = 1000;
+                    el('magPesoRimanente').value = 1000;
+                    el('magSoglia').value = impostazioni.sogliaScortaDefault || 200;
+                }
+            } else if (tipo === 'Resina') {
+                matLabel.textContent = 'Tipo Resina';
+                coloreRow.classList.remove('hidden');
+                diamWrap.classList.add('hidden');
+                initLabel.textContent = 'Flacone (ml)';
+                remLabel.textContent = 'Rimanente (ml)';
+                sogliaLabel.textContent = 'Soglia (ml)';
+            } else {
+                matLabel.textContent = 'Categoria';
+                coloreRow.classList.add('hidden');
+                diamWrap.classList.add('hidden');
+                initLabel.textContent = 'Q.tà Iniziale (pz)';
+                remLabel.textContent = 'Disponibili (pz)';
+                sogliaLabel.textContent = 'Soglia (pz)';
+                if (!isEdit && parseNumeric(el('magPesoIniziale').value) >= 100) {
+                    el('magPesoIniziale').value = 5;
+                    el('magPesoRimanente').value = 5;
+                    el('magSoglia').value = 1;
+                }
+            }
+        }
+
+        function sincronizzaRimanenteMagazzino() {
+            const iniz = el('magPesoIniziale').value;
+            el('magPesoRimanente').value = iniz;
+        }
+
+        el('magazzinoForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const tipo = el('magTipo').value;
+            const pesoIniziale = parseNumeric(el('magPesoIniziale').value) || 1000;
+            const pesoRimanente = Math.min(pesoIniziale, Math.max(0, parseNumeric(el('magPesoRimanente').value)));
+
+            const item = {
+                tipo,
+                materiale: el('magMateriale').value,
+                marca: el('magMarca').value.trim(),
+                coloreNome: tipo === 'Ricambi' ? '' : el('magColoreNome').value.trim(),
+                coloreHex: tipo === 'Ricambi' ? '#64748b' : el('magColoreHex').value,
+                pesoIniziale,
+                pesoRimanente,
+                prezzo: parseNumeric(el('magPrezzo').value),
+                sogliaMinima: parseNumeric(el('magSoglia').value),
+                diametro: tipo === 'Filamento' ? el('magDiametro').value : '',
+                posizione: el('magPosizione').value.trim(),
+                fornitore: el('magFornitore').value.trim(),
+                note: el('magNote').value.trim(),
+                aggiornatoIl: new Date().toISOString().slice(0, 10)
+            };
+
+            magazzinoRef.push(item);
+            toast(`"${item.marca}${item.coloreNome ? ' ' + item.coloreNome : ''}" aggiunto al magazzino!`, 'success');
+
+            el('magazzinoForm').reset();
+            el('magTipo').value = tipo;
+            aggiornaFormMagazzino('mag');
+            el('magPesoIniziale').value = tipo === 'Ricambi' ? 5 : 1000;
+            el('magPesoRimanente').value = el('magPesoIniziale').value;
+            el('magSoglia').value = tipo === 'Ricambi' ? 1 : (impostazioni.sogliaScortaDefault || 200);
+            el('magColoreHex').value = '#3b82f6';
+        });
+
+        function aggiornaBadgeMagazzino() {
+            const alertCount = magazzino.filter(m => isScortaBassa(m) || isEsaurito(m)).length;
+            const badge = el('navStockBadge');
+            badge.textContent = alertCount;
+            badge.classList.toggle('ok', alertCount === 0);
+        }
+
+        function variaGiacenzaRapida(id, delta) {
+            const item = magazzino.find(m => m.id === id);
+            if (!item) return;
+            const unit = unitaArticolo(item);
+            const attuale = parseNumeric(item.pesoRimanente);
+            const nuovo = Math.max(0, Math.round((attuale + delta) * 10) / 10);
+            const maxVal = Math.max(parseNumeric(item.pesoIniziale), nuovo);
+            db.ref('magazzino/' + id).update({
+                pesoRimanente: nuovo,
+                pesoIniziale: maxVal,
+                aggiornatoIl: new Date().toISOString().slice(0, 10)
+            });
+            const segno = delta > 0 ? `+${delta}` : `${delta}`;
+            toast(`${item.marca}: ${segno}${unit} → ${nuovo}${unit} rimasti`, delta < 0 ? 'info' : 'success');
+        }
+
+        function rifornisciNuovaBobina(id) {
+            const item = magazzino.find(m => m.id === id);
+            if (!item) return;
+            const unit = unitaArticolo(item);
+            const iniz = parseNumeric(item.pesoIniziale) || 1000;
+            if (confirm(`Vuoi aggiungere una nuova confezione/bobina piena (${iniz}${unit}) di "${item.marca} ${item.coloreNome || ''}"?`)) {
+                const copia = { ...item };
+                delete copia.id;
+                delete copia._ord;
+                copia.pesoRimanente = iniz;
+                copia.aggiornatoIl = new Date().toISOString().slice(0, 10);
+                magazzinoRef.push(copia);
+                toast('Nuova bobina aggiunta al magazzino!', 'success');
+            }
+        }
+
+        function cancellaArticoloMagazzino(id) {
+            const item = magazzino.find(m => m.id === id);
+            if (confirm(`Vuoi eliminare "${item ? item.marca : ''}" dal magazzino?`)) {
+                db.ref('magazzino/' + id).remove();
+                toast('Articolo rimosso dal magazzino', 'danger');
+            }
+        }
+
+        function apriModaleRegolazione(id) {
+            const item = magazzino.find(m => m.id === id);
+            if (!item) return;
+            const unit = unitaArticolo(item);
+            const rem = parseNumeric(item.pesoRimanente);
+            const iniz = parseNumeric(item.pesoIniziale);
+
+            el('adj-id').value = item.id;
+            el('adj-title').textContent = `⚖️ Giacenza: ${item.marca}`;
+            el('adj-subtitle').textContent = `${item.materiale}${item.coloreNome ? ' • ' + item.coloreNome : ''} — Attuale: ${rem}${unit} / ${iniz}${unit}`;
+            el('adj-label').textContent = `Nuova rimanenza (${unit})`;
+            el('adj-nuovoValore').value = rem;
+
+            const presets = item.tipo === 'Ricambi' ? [-1, -2, +1, +5] : [-25, -50, -100, -250, +iniz];
+            const presetsWrap = el('adj-presets');
+            presetsWrap.innerHTML = '';
+            presets.forEach(delta => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'preset-btn';
+                b.textContent = delta > 0 ? `+${delta}${unit}` : `${delta}${unit}`;
+                b.onclick = () => {
+                    const curr = parseNumeric(el('adj-nuovoValore').value);
+                    el('adj-nuovoValore').value = Math.max(0, curr + delta);
+                };
+                presetsWrap.appendChild(b);
+            });
+
+            el('stockAdjustModal').classList.remove('hidden');
+        }
+
+        el('stockAdjustForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = el('adj-id').value;
+            const item = magazzino.find(m => m.id === id);
+            if (!item) return;
+            const val = Math.max(0, parseNumeric(el('adj-nuovoValore').value));
+            const maxVal = Math.max(parseNumeric(item.pesoIniziale), val);
+            db.ref('magazzino/' + id).update({
+                pesoRimanente: val,
+                pesoIniziale: maxVal,
+                aggiornatoIl: new Date().toISOString().slice(0, 10)
+            });
+            toast(`Giacenza aggiornata a ${val}${unitaArticolo(item)}`, 'success');
+            chiudiModale('stockAdjustModal');
+        });
+
+        function apriModificaMagazzino(id) {
+            const item = magazzino.find(m => m.id === id);
+            if (!item) return;
+            el('emag-id').value = item.id;
+            el('emag-tipo').value = item.tipo || 'Filamento';
+            aggiornaFormMagazzino('emag');
+            el('emag-materiale').value = item.materiale || 'PLA';
+            el('emag-marca').value = item.marca || '';
+            el('emag-coloreNome').value = item.coloreNome || '';
+            el('emag-coloreHex').value = item.coloreHex || '#3b82f6';
+            el('emag-iniziale').value = parseNumeric(item.pesoIniziale) || 1000;
+            el('emag-rimanente').value = parseNumeric(item.pesoRimanente);
+            el('emag-prezzo').value = parseNumeric(item.prezzo) || '';
+            el('emag-soglia').value = item.sogliaMinima !== undefined ? parseNumeric(item.sogliaMinima) : 200;
+            el('emag-diametro').value = item.diametro || '1.75mm';
+            el('emag-posizione').value = item.posizione || '';
+            el('emag-fornitore').value = item.fornitore || '';
+            el('emag-note').value = item.note || '';
+            el('editMagModal').classList.remove('hidden');
+        }
+
+        el('editMagForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = el('emag-id').value;
+            const tipo = el('emag-tipo').value;
+            const iniz = Math.max(1, parseNumeric(el('emag-iniziale').value));
+            const rem = Math.max(0, parseNumeric(el('emag-rimanente').value));
+
+            const updates = {
+                tipo,
+                materiale: el('emag-materiale').value,
+                marca: el('emag-marca').value.trim(),
+                coloreNome: tipo === 'Ricambi' ? '' : el('emag-coloreNome').value.trim(),
+                coloreHex: tipo === 'Ricambi' ? '#64748b' : el('emag-coloreHex').value,
+                pesoIniziale: Math.max(iniz, rem),
+                pesoRimanente: rem,
+                prezzo: parseNumeric(el('emag-prezzo').value),
+                sogliaMinima: parseNumeric(el('emag-soglia').value),
+                diametro: tipo === 'Filamento' ? el('emag-diametro').value : '',
+                posizione: el('emag-posizione').value.trim(),
+                fornitore: el('emag-fornitore').value.trim(),
+                note: el('emag-note').value.trim(),
+                aggiornatoIl: new Date().toISOString().slice(0, 10)
+            };
+
+            db.ref('magazzino/' + id).update(updates);
+            toast('Articolo aggiornato!', 'success');
+            chiudiModale('editMagModal');
+        });
+
+        function impostaFiltroMatMagazzino(mat, btn) {
+            filtroMatMagazzino = mat;
+            filtroStatoMagazzino = 'Tutti';
+            el('magMatFilters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMagazzino();
+        }
+
+        function impostaFiltroStatoMagazzino(stato, btn) {
+            filtroStatoMagazzino = stato;
+            filtroMatMagazzino = 'Tutti';
+            el('magMatFilters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMagazzino();
+        }
+
+        function filtraScortaBassa() {
+            cambiaFinestra('magazzino');
+            impostaFiltroStatoMagazzino('Bassa', el('btnFilterLowStock'));
+        }
+
+        function impostaVistaMagazzino(vista) {
+            vistaMagazzino = vista;
+            el('btnViewCards').classList.toggle('active', vista === 'cards');
+            el('btnViewTable').classList.toggle('active', vista === 'table');
+            el('magazzinoCardsContainer').classList.toggle('hidden', vista !== 'cards');
+            el('magazzinoTableContainer').classList.toggle('hidden', vista !== 'table');
+        }
+
+        function renderMagazzino() {
+            let totBobine = magazzino.length;
+            let attive = 0;
+            let grammiFilamento = 0;
+            let mlResina = 0;
+            let valoreTotale = 0;
+            let scorteBasseCount = 0;
+
+            magazzino.forEach(m => {
+                const rem = parseNumeric(m.pesoRimanente);
+                if (rem > 0) attive++;
+                if (m.tipo === 'Resina') {
+                    mlResina += rem;
+                } else if (m.tipo !== 'Ricambi') {
+                    grammiFilamento += rem;
+                }
+                valoreTotale += rem * costoUnitarioArticolo(m);
+                if (isScortaBassa(m) || isEsaurito(m)) scorteBasseCount++;
+            });
+
+            el('mag-totale-bobine').textContent = totBobine;
+            el('mag-attive-sub').textContent = `${attive} disponibili`;
+            el('mag-kg-totali').textContent = `${(grammiFilamento / 1000).toFixed(2)} kg`;
+            el('mag-resina-sub').textContent = `${Math.round(mlResina)} ml resina`;
+            el('mag-valore').textContent = `€ ${valoreTotale.toFixed(2)}`;
+            el('mag-scorte-basse').textContent = scorteBasseCount;
+
+            const cerca = (el('cercaMagazzino').value || '').toLowerCase().trim();
+            const ordina = el('ordinaMagazzino').value;
+
+            let filtrate = magazzino.filter(m => {
+                if (cerca) {
+                    const hay = `${m.marca || ''} ${m.coloreNome || ''} ${m.materiale || ''} ${m.posizione || ''} ${m.note || ''} ${m.fornitore || ''}`.toLowerCase();
+                    if (!hay.includes(cerca)) return false;
+                }
+                if (filtroStatoMagazzino === 'Bassa') return isScortaBassa(m) || isEsaurito(m);
+                if (filtroStatoMagazzino === 'Esaurite') return isEsaurito(m);
+
+                if (filtroMatMagazzino === 'PLA') return m.materiale === 'PLA' || m.materiale === 'PLA+';
+                if (filtroMatMagazzino === 'ABS/ASA') return m.materiale === 'ABS' || m.materiale === 'ASA';
+                if (filtroMatMagazzino === 'Resina') return m.tipo === 'Resina';
+                if (filtroMatMagazzino === 'Ricambi') return m.tipo === 'Ricambi';
+                if (filtroMatMagazzino !== 'Tutti') return m.materiale === filtroMatMagazzino;
+                return true;
+            });
+
+            if (ordina === 'rimanente_asc') {
+                filtrate.sort((a, b) => parseNumeric(a.pesoRimanente) - parseNumeric(b.pesoRimanente));
+            } else if (ordina === 'rimanente_desc') {
+                filtrate.sort((a, b) => parseNumeric(b.pesoRimanente) - parseNumeric(a.pesoRimanente));
+            } else if (ordina === 'materiale') {
+                filtrate.sort((a, b) => (a.materiale || '').localeCompare(b.materiale || ''));
+            } else if (ordina === 'marca') {
+                filtrate.sort((a, b) => (a.marca || '').localeCompare(b.marca || ''));
+            }
+
+            const cardsWrap = el('magazzinoCardsContainer');
+            const tbody = el('magazzinoTableBody');
+            cardsWrap.innerHTML = '';
+            tbody.innerHTML = '';
+
+            filtrate.forEach(m => {
+                const unit = unitaArticolo(m);
+                const rem = parseNumeric(m.pesoRimanente);
+                const iniz = Math.max(1, parseNumeric(m.pesoIniziale));
+                const pct = Math.min(100, Math.max(0, Math.round((rem / iniz) * 100)));
+                const esaurito = isEsaurito(m);
+                const bassa = isScortaBassa(m);
+
+                const fillClass = esaurito ? 'fill-out' : (bassa || pct < 25 ? 'fill-low' : 'fill-ok');
+                const cardStateClass = esaurito ? 'out-stock' : (bassa ? 'low-stock' : '');
+                const statusBadge = esaurito
+                    ? '<span class="badge badge-red">Esaurita</span>'
+                    : (bassa ? '<span class="badge badge-amber">Scorta Bassa</span>' : '<span class="badge badge-green">OK</span>');
+
+                const prezzo = parseNumeric(m.prezzo);
+                const costoKg = m.tipo === 'Ricambi'
+                    ? (prezzo > 0 ? `€ ${(prezzo / iniz).toFixed(2)}/pz` : '-')
+                    : (prezzo > 0 ? `€ ${((prezzo / iniz) * 1000).toFixed(2)}/kg` : '-');
+
+                const titolo = `${m.marca}${m.coloreNome ? ' — ' + m.coloreNome : ''}`;
+                const stepRapido = m.tipo === 'Ricambi' ? -1 : -50;
+                const stepRapidoLabel = m.tipo === 'Ricambi' ? '-1pz' : '-50g';
+                const stepRapido2 = m.tipo === 'Ricambi' ? +1 : -100;
+                const stepRapido2Label = m.tipo === 'Ricambi' ? '+1pz' : '-100g';
+
+                // Card HTML
+                const card = document.createElement('div');
+                card.className = `spool-card ${cardStateClass}`;
+                card.innerHTML = `
+                    <div class="spool-top">
+                        <div class="spool-icon">
+                            ${m.tipo === 'Ricambi'
+                                ? '<span style="font-size:1.3rem;">🔧</span>'
+                                : `<div class="spool-ring" style="color:${escapeHtml(m.coloreHex || '#3b82f6')};"></div>`}
+                        </div>
+                        <div class="spool-title">
+                            <h3 title="${escapeHtml(titolo)}">${escapeHtml(titolo)}</h3>
+                            <div class="meta">
+                                <span class="badge badge-purple">${escapeHtml(m.materiale || m.tipo)}</span>
+                                ${m.diametro ? `<span>${escapeHtml(m.diametro)}</span>` : ''}
+                                ${statusBadge}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <div class="progress-labels">
+                            <span><strong>${rem}${unit}</strong> / ${iniz}${unit}</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="spool-specs">
+                        <span>💰 ${costoKg}</span>
+                        <span>📍 ${escapeHtml(m.posizione || 'Non assegnata')}</span>
+                    </div>
+                    ${m.note ? `<div style="font-size:0.76rem; color:var(--subtext);">📝 ${escapeHtml(m.note)}</div>` : ''}
+
+                    <div class="spool-actions">
+                        <button class="btn-quick" onclick="variaGiacenzaRapida('${m.id}', ${stepRapido})">${stepRapidoLabel}</button>
+                        <button class="btn-quick" onclick="variaGiacenzaRapida('${m.id}', ${stepRapido2})">${stepRapido2Label}</button>
+                        <button class="btn-quick" title="Regola quantità esatta" onclick="apriModaleRegolazione('${m.id}')">⚖️</button>
+                        <button class="btn-quick restock" title="Aggiungi nuova bobina piena" onclick="rifornisciNuovaBobina('${m.id}')">+1</button>
+                        <button class="btn-action" title="Modifica" onclick="apriModificaMagazzino('${m.id}')">✏️</button>
+                        <button class="btn-action btn-del" title="Elimina" onclick="cancellaArticoloMagazzino('${m.id}')">🗑️</button>
+                    </div>
+                `;
+                cardsWrap.appendChild(card);
+
+                // Table Row HTML
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="display:flex; align-items:center; gap:9px;">
+                            <span style="width:14px; height:14px; border-radius:50%; background:${escapeHtml(m.coloreHex || '#64748b')}; border:1px solid rgba(255,255,255,0.25); flex-shrink:0;"></span>
+                            <div>
+                                <strong>${escapeHtml(titolo)}</strong>
+                                ${m.note ? `<div style="font-size:0.74rem; color:var(--subtext);">${escapeHtml(m.note)}</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-purple">${escapeHtml(m.materiale || m.tipo)}</span></td>
+                    <td>
+                        <strong>${rem}${unit}</strong> <small style="color:var(--subtext)">/ ${iniz}${unit} (${pct}%)</small>
+                        <div style="margin-top:3px;">${statusBadge}</div>
+                    </td>
+                    <td>${costoKg}</td>
+                    <td>${escapeHtml(m.posizione || '-')}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn-action" title="${stepRapidoLabel}" onclick="variaGiacenzaRapida('${m.id}', ${stepRapido})">${stepRapidoLabel}</button>
+                            <button class="btn-action" title="Regola" onclick="apriModaleRegolazione('${m.id}')">⚖️</button>
+                            <button class="btn-action" title="Modifica" onclick="apriModificaMagazzino('${m.id}')">✏️</button>
+                            <button class="btn-action btn-del" title="Elimina" onclick="cancellaArticoloMagazzino('${m.id}')">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            el('emptyMagazzino').classList.toggle('hidden', filtrate.length > 0);
+        }
+
+        // ---------------- IMPOSTAZIONI & ESPORTAZIONE CSV ----------------
+        function apriImpostazioni() {
+            el('set-costoKg').value = impostazioni.costoKgDefault;
+            el('set-energiaOra').value = impostazioni.costoEnergiaOra;
+            el('set-sogliaDefault').value = impostazioni.sogliaScortaDefault;
+            el('settingsModal').classList.remove('hidden');
+        }
+
+        el('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nuove = {
+                costoKgDefault: Math.max(0, parseNumeric(el('set-costoKg').value)),
+                costoEnergiaOra: Math.max(0, parseNumeric(el('set-energiaOra').value)),
+                sogliaScortaDefault: Math.max(0, parseNumeric(el('set-sogliaDefault').value))
+            };
+            impostazioniRef.set(nuove);
+            toast('Impostazioni salvate!', 'success');
+            chiudiModale('settingsModal');
+        });
+
+        function scaricaCSV(filename, headers, rows) {
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const csv = [headers.map(esc).join(';'), ...rows.map(r => r.map(esc).join(';'))].join('\r\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            toast(`Esportato ${filename}`, 'success');
+        }
+
+        function esportaStampeCSV() {
+            const headers = ['Data', 'Oggetto', 'Cliente', 'Quantita', 'Prezzo Totale', 'Costo Stimato', 'Stato', 'Pagato', 'Materiale', 'Peso', 'Ore', 'Bobina', 'Note'];
+            const rows = stampe.map(s => [
+                s.data || '', s.nome || '', s.cliente || '', s.quantita || 1,
+                Number(s.prezzoTotale || 0).toFixed(2), Number(s.costoMateriale || 0).toFixed(2),
+                s.stato || '', isOrdinePagato(s) ? 'Si' : 'No',
+                s.materiale || '', s.peso || '', s.oreStampa || '', s.bobinaNome || '', s.note || ''
+            ]);
+            scaricaCSV(`stampe_3d_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+        }
+
+        function esportaMagazzinoCSV() {
+            const headers = ['Tipologia', 'Materiale', 'Marca', 'Colore', 'Iniziale', 'Rimanente', 'Unita', 'Prezzo', 'Soglia', 'Posizione', 'Fornitore', 'Note'];
+            const rows = magazzino.map(m => [
+                m.tipo || 'Filamento', m.materiale || '', m.marca || '', m.coloreNome || '',
+                m.pesoIniziale || 0, m.pesoRimanente || 0, unitaArticolo(m),
+                Number(m.prezzo || 0).toFixed(2), m.sogliaMinima || 0, m.posizione || '', m.fornitore || '', m.note || ''
+            ]);
+            scaricaCSV(`magazzino_3d_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+        }
+
+        // ---------------- MODALI ----------------
+        function chiudiModale(id) {
+            el(id).classList.add('hidden');
+        }
+
+        function chiudiModaleSeBackdrop(event, id) {
+            if (event.target.id === id) chiudiModale(id);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['editPrintModal', 'editMagModal', 'stockAdjustModal', 'settingsModal'].forEach(chiudiModale);
+            }
+        });
     </script>
 </body>
 </html>
