@@ -1368,7 +1368,7 @@
                 }
                 const costo = costoMateriale(peso, mat, bId) + ore * costi.ora;
                 let unit = costo * (1 + costi.margine / 100) + costi.avvio;
-                unit = Math.max(5, Math.ceil(unit * 2) / 2);
+                unit = Math.ceil(unit * 2) / 2; // arrotondato a 0,50 per eccesso
                 stima = { unit, qta, peso, ore, mat, bId };
                 $('estRisultato').textContent = eur(unit);
                 $('estDettaglio').textContent = `Costo ${eur(costo)} · guadagno ${eur(unit - costo)}` + (qta > 1 ? ` · totale ×${qta}: ${eur(unit * qta)}` : '');
