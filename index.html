@@ -491,14 +491,39 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
         }
+    
+        /* ===== Tema officina FDM ===== */
+        :root{--bg:#0b0d0c;--card:#151917;--card-2:#101311;--card-hover:#1e2421;--border:#29312d;--accent:#00ae42;--accent-hover:#00c94d;--subtext:#9aa8a0;--font-display:'Chakra Petch',system-ui,sans-serif}
+        body::before{background:radial-gradient(70% 45% at 50% -8%,rgba(0,174,66,.22),transparent 70%),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/32px 32px}
+        .btn-primary,.chip.active,.nav-tab.active,.qty{background:var(--accent);border-color:var(--accent);color:#04140a}
+        .chip.active .n{color:#04140a}
+        .btn-primary{box-shadow:0 6px 20px rgba(0,174,66,.35)}
+        .card,.stat,.order,.top-bar{border-radius:8px}
+        .stat{position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+        .stat:hover,.order:hover{transform:translateY(-2px);border-color:var(--accent)}
+        .stat::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,var(--c,var(--accent)) 0 14px,transparent 14px 18px);opacity:.7}
+        .printer{position:relative;height:30px;margin:-6px 0 14px;border-bottom:4px solid #3a443f}
+        .printer .filo{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:filo 6s linear infinite}
+        .printer .ugello{position:absolute;bottom:2px;width:22px;height:24px;margin-left:-11px;background:linear-gradient(#cfd8d3 0 55%,#d9a441 55%);clip-path:polygon(0 0,100% 0,100% 55%,58% 100%,42% 100%,0 55%);animation:ugello 6s linear infinite}
+        @keyframes filo{from{width:0}to{width:100%}} @keyframes ugello{from{left:0}to{left:100%}}
+        .ams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+        .ams button{font:inherit;text-align:left;cursor:pointer;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;gap:10px;align-items:center;min-width:0}
+        .ams button:hover{border-color:var(--accent)}
+        .ams i{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 22%,#444 23% 30%,transparent 31%),conic-gradient(var(--col) calc(var(--p)*1%),#2b302d 0);transition:transform .6s}
+        .ams button:hover i{transform:rotate(360deg)}
+        .ams span{min-width:0;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .ams small{display:block;color:var(--subtext)}
+        .order.st-1 .layers i:nth-child(2){animation:strato 1.1s ease-in-out infinite alternate}
+        @keyframes strato{from{opacity:.25}to{opacity:1}}
     </style>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <!-- Logo riutilizzabile -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="logo" viewBox="0 0 1000 1000">
-            <path fill="#3b82f6" d="M500 100C279.08 100 100 279.08 100 500s179.08 400 400 400 400-179.08 400-400S720.92 100 500 100zm0 720c-176.73 0-320-143.27-320-320s143.27-320 320-320 320 143.27 320 320-143.27 320-320 320z"/>
+            <path fill="#00ae42" d="M500 100C279.08 100 100 279.08 100 500s179.08 400 400 400 400-179.08 400-400S720.92 100 500 100zm0 720c-176.73 0-320-143.27-320-320s143.27-320 320-320 320 143.27 320 320-143.27 320-320 320z"/>
             <text x="500" y="590" font-size="280" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">DL</text>
         </symbol>
     </svg>
@@ -548,6 +573,9 @@
         </header>
 
         <!-- ==================== FINESTRA 1: STAMPE 3D ==================== -->
+        <div class="printer" aria-hidden="true"><div class="filo"></div><div class="ugello"></div></div>
+        <div class="ams" id="ams" aria-label="Bobine"></div>
+
         <div id="viewStampe">
             <section class="stats" aria-label="Riepilogo generale">
                 <div class="stat"><div class="lbl">Incasso totale</div><div class="val" id="st-totale">€ 0.00</div></div>
@@ -1456,6 +1484,9 @@
                 const giaScalato = Boolean(prima.filamentoScalato);
                 const deveScalare = Boolean(bobina && !giaScalato && $('scalaBobina').checked && pesoCad > 0);
 
+                if (deveScalare && pesoCad * qta > parseVal(bobina.pesoRimanente) &&
+                    !confirm(`La bobina ha solo ${parseVal(bobina.pesoRimanente)} e ne servono ${pesoCad * qta}. Salvo lo stesso?`)) return;
+
                 let pagatoVal = stato === 'Consegnato';
                 if (pagatoSel === 'true') pagatoVal = true;
                 else if (pagatoSel === 'false') pagatoVal = false;
@@ -1544,10 +1575,19 @@
                 switch (btn.dataset.act) {
                     case 'del': {
                         const { id: _id, ...backup } = s;
-                        stampeRef.child(id).remove().then(() => toast('Stampa eliminata', {
-                            label: 'Annulla',
-                            fn: () => stampeRef.child(id).set(backup).then(() => toast('Stampa ripristinata'))
-                        }));
+                        const grammi = s.filamentoScalato && s.stato === 'Da Stampare'
+                            ? (parseFloat(s.peso) || 0) * (s.quantita || 1) : 0;
+                        const muovi = d => {
+                            if (grammi && magazzino.some(m => m.id === s.bobinaId))
+                                magazzinoRef.child(s.bobinaId + '/pesoRimanente').transaction(v => v === null ? v : Math.max(0, (parseFloat(v) || 0) + d));
+                        };
+                        stampeRef.child(id).remove().then(() => {
+                            muovi(grammi);
+                            toast('Stampa eliminata', {
+                                label: 'Annulla',
+                                fn: () => stampeRef.child(id).set(backup).then(() => { muovi(-grammi); toast('Stampa ripristinata'); })
+                            });
+                        });
                         break;
                     }
                     case 'edit':
@@ -1556,6 +1596,8 @@
                     case 'dup': {
                         const { id: _id, prontoDa, ...nuova } = s;
                         nuova.stato = 'Da Stampare';
+                        nuova.filamentoScalato = false;
+                        nuova.pagato = false;
                         nuova.pagato = false;
                         nuova.filamentoScalato = false;
                         nuova.data = oggi();
@@ -1999,7 +2041,19 @@
             }
 
             /* ---------- Render Magazzino ---------- */
+            function renderAms() {
+                $('ams').innerHTML = magazzino.filter(m => m.tipo !== 'Ricambi')
+                    .sort((a, b) => parseVal(b.pesoRimanente) - parseVal(a.pesoRimanente)).slice(0, 4)
+                    .map((m, i) => {
+                        const r = parseVal(m.pesoRimanente), p = Math.min(100, Math.round(r / (parseVal(m.pesoIniziale) || 1000) * 100));
+                        const col = /^#[0-9a-f]{6}$/i.test(m.coloreHex || '') ? m.coloreHex : '#00ae42';
+                        return `<button type="button"><i style="--col:${col};--p:${p}"></i><span>A${i + 1} · ${esc(m.materiale)}<small>${esc(m.coloreNome || m.marca)}</small><small>${r} ${unitaMag(m)}</small></span></button>`;
+                    }).join('');
+            }
+            $('ams').addEventListener('click', () => $('tabMagazzino').click());
+
             function renderMagazzino() {
+                renderAms();
                 let attive = 0, grammi = 0, mlResina = 0, valore = 0, basse = 0, ricambi = 0;
                 magazzino.forEach(m => {
                     const rem = parseVal(m.pesoRimanente);
